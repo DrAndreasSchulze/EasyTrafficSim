@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EasyTrafficSim Kartenansicht</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="map" tabindex="0" aria-label="Karte des Straßennetzes"></canvas>
+  <div id="zoom"><button id="in" aria-label="Vergrößern">+</button><button id="out" aria-label="Verkleinern">−</button><button id="fit" aria-label="Ganzes Netz zeigen">⤢</button></div>
+  <div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Lizenz ODbL</div>
+</div>
+<aside>
+  <h1 id="title">Kein Netz geladen</h1>
+  <p id="summary"></p>
+  <div class="row">
+    <label class="button">Netz öffnen<input id="file" type="file" accept=".json,application/json" hidden></label>
+    <button id="save" disabled>Netz speichern</button>
+  </div>
+  <button id="import">Sichtbaren Ausschnitt importieren</button>
+  <p id="status" role="status"></p>
+  <fieldset>
+    <legend>Anzeige</legend>
+    <label><input type="checkbox" id="tiles" checked> Hintergrundkarte</label>
+    <label><input type="checkbox" id="guess" checked> Geschätzte Angaben hervorheben</label>
+    <label><input type="checkbox" id="links" checked> Abbiegebeziehungen</label>
+    <label>Farbe <select id="color"><option value="lanes">nach Fahrstreifen</option><option value="speed">nach Tempolimit</option></select></label>
+  </fieldset>
+  <div id="legend"></div>
+  <section id="detail"><p class="hint">Straße oder Knoten anklicken, um die Angaben zu sehen.</p></section>
+  <details id="warnbox"><summary>Hinweise</summary><ul id="warnings"></ul></details>
+</aside>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
