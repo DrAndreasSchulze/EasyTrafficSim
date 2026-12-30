@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Simulation, measure, DT } from '../src/sim/simulation.js';
+import { compile, validate } from '../src/sim/network.js';
+import { cycleLength, signalState } from '../src/sim/signals.js';
+import * as edit from '../src/sim/edit.js';
+
+const read = (p) => JSON.parse(readFileSync(new URL(`../data/${p}/moehringer-landstrasse-schematisch.json`, import.meta.url)));
+const example = () => [read('networks'), read('scenarios')];
+
+/** Zählt Fahrzeuge, die sich auf einer Spur oder in einer Konfliktfläche überdecken. */
+function collisions(sim) {
+  let n = 0;
+  sim.index();
+  for (const p of sim.paths()) for (let i = 1; i < p.occ.length; i++) if (p.occ[i].s - p.occ[i].v.length < p.occ[i - 1].s - 0.1) n++;
+  for (const c of sim.rt.conns.values()) for (const k of c.conflicts) for (const a of c.occ) for (const b of k.other.occ) {
+    if (a.v.id < b.v.id && a.s > k.in && a.s - a.v.length < k.out && b.s > k.otherIn && b.s - b.v.length < k.otherOut) n++;
+  }
+  return n;
+}
+function runChecked(sim, seconds) {
+  let n = 0;
+  for (let i = 0; i < seconds / DT; i++) { sim.step(); if (i % 5 === 0) n += collisions(sim); }
+  return n;
+}
+/** Kreuzung aus vier gleichen Armen, 200 m lang. */
+function cross(control, lanes = 1) {
+  const arms = { w: [-200, 0], s: [0, -200], o: [200, 0], n: [0, 200] };
+  const nodes = [{ id: 'k', x: 0, y: 0, control }, ...Object.entries(arms).map(([id, [x, y]]) => ({ id, x, y, control: 'none', boundary: true }))];
+  const edges = Object.entries(arms).flatMap(([id, p]) => [
+    { id: `${id}_k`, from: id, to: 'k', lanes, speedKmh: 50, geometry: [p, [0, 0]], approach: control, reverse: `k_${id}` },
+    { id: `k_${id}`, from: 'k', to: id, lanes, speedKmh: 50, geometry: [[0, 0], p], approach: 'none', reverse: `${id}_k` },
+  ]);
+  return { format: 'easytrafficsim-network', version: 1, nodes, edges };
+}
+const demand = (o, d = { w: 1, s: 1, o: 1, n: 1 }) => ({ demand: { origins: o, destinations: d } });
+
+test('Beispielnetz ist gültig und jede Quelle erreicht jedes Ziel', () => {
+  const [net, sc] = example();
+  assert.deepEqual(validate(net), []);
+  const sim = new Simulation(net, sc);
+  for (const o of Object.keys(sc.demand.origins)) for (const d of Object.keys(sc.demand.destinations)) {
+    if (o !== d) assert.ok(sim.rt.nodes.get(o).out.some((e) => sim.route(e, d)), `${o} nach ${d}`);
+  }
+});
+
+test('fehlerhafte Netzdateien werden erkannt', () => {
+  assert.equal(validate({}).length, 1);
+  const net = cross('signal');
+  net.edges[0].to = 'fehlt';
+  assert.match(validate(net)[0], /unbekannter Knoten/);
+});
+
+test('keine Zusammenstöße im Beispielnetz, auch bei Überlast', () => {
+  const [net, sc] = example();
+  assert.equal(runChecked(new Simulation(net, sc), 1800), 0);
+  for (const k of Object.keys(sc.demand.origins)) sc.demand.origins[k] *= 2;
+  assert.equal(runChecked(new Simulation(net, sc), 1800), 0);
+});
+
+test('importiertes Netz der Möhringer Landstraße läuft ohne Zusammenstoß und ohne Stillstand', () => {
+  const at = (p) => JSON.parse(readFileSync(new URL(`../data/${p}/moehringer-landstrasse.json`, import.meta.url)));
+  const sim = new Simulation(at('networks'), at('scenarios'));
+  assert.equal(sim.rt.nodes.get('n60728640').in.filter((e) => e.roundabout).length, 1, 'Kreisverkehr erkannt');
+  assert.equal(runChecked(sim, 2700), 0);
+  const r = sim.metrics.report();
+  assert.ok(r.network.rerouted < r.network.completed * 0.02, `${r.network.rerouted} falsch eingeordnet`);
+  assert.ok(r.network.flow > r.network.demand * 0.85, `${r.network.flow} von ${r.network.demand}`);
+  assert.equal(sim.vehicles.filter((v) => v.stuck > 900).length, 0, 'niemand steht dauerhaft');
+});
+
+for (const control of ['signal', 'priority', 'right_before_left']) for (const lanes of [1, 2]) {
+  test(`Kreuzung ${control} mit ${lanes} Spur(en): kein Zusammenstoß, kein Stillstand`, () => {
+    const net = cross('signal', lanes);
+    edit.setControl(net, 'k', control);
+    const sim = new Simulation(net, demand({ w: 250, s: 150, o: 250, n: 150 }));
+    assert.equal(runChecked(sim, 1800), 0);
+    sim.resetMetrics();
+    assert.equal(runChecked(sim, 1800), 0);
+    const { flow } = sim.metrics.report().network;
+    assert.ok(flow > 700, `Durchfluss ${flow}`);
+  });
+}
+
+test('Sättigungsverkehrsstärke liegt nahe 2000 Pkw je Stunde Grün', () => {
+  const net = cross('signal');
+  const sc = { truckShare: 0, ...demand({ w: 2500, s: 0, o: 0, n: 0 }, { o: 1, w: 0, s: 0, n: 0 }), signals: { k: { offset: 0, yellow: 3, allRed: 2, phases: [{ green: 40, movements: ['w_k>k_o'] }, { green: 30, movements: [] }] } } };
+  const flow = measure(net, sc).approaches.find((a) => a.edge === 'w_k').flow;
+  const saturation = (flow * 80) / 40;
+  assert.ok(saturation > 1750 && saturation < 2150, `gemessen ${saturation}`);
+});
+
+test('Durchfluss folgt der Nachfrage, solange Platz ist, und bleibt bei Überlast zurück', () => {
+  const run = (q) => measure(cross('signal'), demand({ w: q, s: 0, o: 0, n: 0 }, { w: 0, s: 0, o: 1, n: 0 })).approaches.find((a) => a.edge === 'w_k');
+  const free = run(400), over = run(1800);
+  assert.ok(Math.abs(free.flow - free.demand) < 25);
+  assert.ok(over.demand - over.flow > 400);
+  assert.ok(over.wait > 5 * free.wait);
+  assert.ok(over.queueMax > 200, 'Rückstau reicht über den Netzrand hinaus');
+});
+
+test('Ampelzustände folgen dem Programm', () => {
+  const p = { offset: 10, yellow: 3, allRed: 2, phases: [{ green: 20, movements: ['a', 'c'] }, { green: 10, movements: ['b', 'c'] }] };
+  assert.equal(cycleLength(p), 40);
+  const at = (m, t) => signalState(p, m, t + 10);
+  assert.deepEqual([at('a', 0), at('a', 21), at('a', 24), at('a', 39.5)], ['green', 'yellow', 'red', 'redyellow']);
+  assert.deepEqual([at('b', 10), at('b', 24.5), at('b', 30)], ['red', 'redyellow', 'green']);
+  assert.equal(at('c', 21), 'green'); // in beiden Phasen grün: bleibt durchgehend grün
+});
+
+test('eine geänderte Ampelphase wirkt in der laufenden Simulation', () => {
+  const [net, sc] = example();
+  const sim = new Simulation(net, sc);
+  sim.run(900); sim.resetMetrics(); sim.run(1800);
+  const get = () => sim.metrics.report().approaches.find((a) => a.edge === 'a_w_rampe');
+  const before = get();
+  const changed = structuredClone(sim.scenario);
+  changed.signals.rampe.phases[0].green = 12;
+  sim.setScenario(changed);
+  sim.run(300); sim.resetMetrics(); sim.run(1800);
+  const after = get();
+  assert.ok(after.wait > before.wait * 1.5, `${before.wait} -> ${after.wait}`);
+  assert.ok(after.flow < before.flow);
+});
+
+test('gleicher Startwert liefert gleiche Ergebnisse', () => {
+  const [net, sc] = example();
+  assert.deepEqual(measure(net, sc, { duration: 600 }), measure(net, sc, { duration: 600 }));
+});
+
+test('Spuren und Abbiegen lassen sich im Betrieb ändern', () => {
+  const [net, sc] = example();
+  const sim = new Simulation(net, sc);
+  sim.run(300);
+  edit.setLanes(net, 'a_w_rampe', 2);
+  sim.load(net, sim.scenario);
+  assert.equal(sim.rt.edges.get('a_w_rampe').lanes.length, 2);
+  assert.ok(sim.vehicles.length > 10, 'Fahrzeuge bleiben erhalten');
+  assert.equal(runChecked(sim, 600), 0);
+
+  edit.toggleTurn(net, sim.scenario, 'a_w_rampe', 0, 'rampe_r_w');
+  sim.load(net, sim.scenario);
+  assert.deepEqual(sim.rt.edges.get('a_w_rampe').lanes[0].conns.map((c) => c.turn), ['right']);
+  assert.equal(runChecked(sim, 600), 0);
+});
+
+test('neu erlaubtes Abbiegen bekommt eine Ampelphase', () => {
+  const [net, sc] = example();
+  const m = 'r_n_rampe>rampe_r_w';
+  const lanes = compile(net).edges.get('r_n_rampe').lanes.flatMap((l) => (l.conns.some((c) => c.movement === m) ? [l.index] : []));
+  for (const l of lanes) edit.toggleTurn(net, sc, 'r_n_rampe', l, 'rampe_r_w');
+  const blocked = new Simulation(net, sc);
+  assert.ok(!blocked.rt.nodes.get('rampe').movements.includes(m));
+  const now = blocked.scenario;
+  assert.ok(!now.signals.rampe.phases.some((p) => p.movements.includes(m)));
+  edit.toggleTurn(net, now, 'r_n_rampe', 0, 'rampe_r_w');
+  assert.ok(new Simulation(net, now).scenario.signals.rampe.phases.some((p) => p.movements.includes(m)));
+});
+
+test('alle Spuren einer Zufahrt sperren bricht nichts', () => {
+  const net = cross('right_before_left');
+  const sc = {};
+  for (const t of ['k_s', 'k_o', 'k_n']) edit.toggleTurn(net, sc, 'w_k', 0, t);
+  const sim = new Simulation(net, demand({ w: 300, s: 300, o: 300, n: 300 }));
+  assert.equal(sim.rt.edges.get('w_k').nextEdges.size, 0);
+  assert.equal(runChecked(sim, 600), 0);
+});

@@ -1,8 +1,18 @@
 # EasyTrafficSim
 
-Verkehrssimulation auf Straßennetzen aus Kartenausschnitten. Dieser Teil erzeugt das Straßennetz und zeigt es zur Kontrolle an.
+Verkehrssimulation auf Straßennetzen aus Kartenausschnitten. Ein Import erzeugt das Straßennetz, die Simulation lässt einzelne Fahrzeuge darauf fahren.
 
 Voraussetzung ist Node.js ab Version 20. Weitere Pakete sind nicht nötig.
+
+## Simulation starten
+
+```
+npm run serve
+```
+
+Danach <http://localhost:8080/> öffnen. Kreuzung oder Straße anklicken und Spuren, Abbiegen, Vorfahrt oder Ampelphasen ändern. „1 Stunde messen“ rechnet Durchfluss, Wartezeit und Rückstau je Zufahrt aus und vergleicht mit dem vorigen Lauf. Ohne Oberfläche geht es mit `npm run simulate -- [netz.json] [szenario.json] [--csv|--json]`.
+
+Verkehrsmengen und Ampelzeiten im Beispiel sind geschätzt. Modell, Messwerte und Grenzen stehen in [docs/simulation.md](docs/simulation.md).
 
 ## Straßennetz ansehen
 
@@ -34,8 +44,11 @@ Die Daten kommen über die Overpass-API. Ist der Server ausgelastet, hilft ein a
 | --- | --- |
 | `src/import/` | Umwandlung von OSM-Daten in das Netzformat (Node und Browser) |
 | `bin/` | Kommandozeile und lokaler Webserver |
+| `src/sim/` | Simulationskern, Messung und Bearbeitung des Netzes |
+| `index.html`, `app/` | Oberfläche der Simulation |
 | `viewer/` | Kartenansicht |
 | `data/networks/` | erzeugte Netze |
+| `data/scenarios/` | Verkehrsmengen und Ampelprogramme |
 | `docs/netzformat.md` | Beschreibung des Netzformats |
 
 Tests: `npm test`
