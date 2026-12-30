@@ -1,0 +1,1654 @@
+{
+ "format": "easytrafficsim-network",
+ "version": 1,
+ "meta": {
+  "name": "Möhringer Landstraße / Vaihinger Straße (schematisch)",
+  "note": "Von Hand angelegt, nicht maßstäblich. Straßennamen und die Knoten Kreisverkehr Am Wallgraben, Rampe Nord-Süd-Straße und Albstadtweg gibt es wirklich. Lage, Abstände, Richtung der Seitenarme, Spuren und Tempolimits sind geschätzt. Die Querstraße im Westen ist ein Platzhalter.",
+  "origin": null,
+  "region": "Stuttgart",
+  "source": {
+   "name": "Handarbeit",
+   "license": null,
+   "attribution": null
+  }
+ },
+ "nodes": [
+  {
+   "id": "west",
+   "x": -430,
+   "y": -12.44,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Möhringer Landstraße West"
+  },
+  {
+   "id": "quer",
+   "x": -270,
+   "y": -13.43,
+   "control": "priority",
+   "kind": "junction",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Querstraße (Platzhalter)"
+  },
+  {
+   "id": "quer_s",
+   "x": -270,
+   "y": -133.43,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Querstraße (Platzhalter)"
+  },
+  {
+   "id": "kv_w",
+   "x": -106,
+   "y": -5.82,
+   "control": "priority",
+   "kind": "junction",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "radius": 5,
+   "label": "Kreisverkehr Am Wallgraben, Zufahrt West"
+  },
+  {
+   "id": "kv_s",
+   "x": -90,
+   "y": -21.82,
+   "control": "priority",
+   "kind": "junction",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "radius": 5,
+   "label": "Kreisverkehr Am Wallgraben, Zufahrt Süd"
+  },
+  {
+   "id": "kv_o",
+   "x": -74,
+   "y": -5.82,
+   "control": "priority",
+   "kind": "junction",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "radius": 5,
+   "label": "Kreisverkehr Am Wallgraben, Zufahrt Ost"
+  },
+  {
+   "id": "wall",
+   "x": -90,
+   "y": -155.82,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Am Wallgraben"
+  },
+  {
+   "id": "r_w",
+   "x": 70,
+   "y": 4.58,
+   "control": "none",
+   "kind": "passthrough",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "id": "rampe",
+   "x": 130,
+   "y": 8.12,
+   "control": "signal",
+   "kind": "junction",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Rampe Nord-Süd-Straße"
+  },
+  {
+   "id": "r_n",
+   "x": 130,
+   "y": 68.12,
+   "control": "none",
+   "kind": "passthrough",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "id": "ramp_n",
+   "x": 130,
+   "y": 178.12,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Rampe Nord-Süd-Straße"
+  },
+  {
+   "id": "a_w",
+   "x": 260,
+   "y": 13.23,
+   "control": "none",
+   "kind": "passthrough",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "id": "alb",
+   "x": 320,
+   "y": 13.98,
+   "control": "signal",
+   "kind": "junction",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Albstadtweg"
+  },
+  {
+   "id": "a_o",
+   "x": 380,
+   "y": 13.6,
+   "control": "none",
+   "kind": "passthrough",
+   "boundary": false,
+   "estimated": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "id": "alb_n",
+   "x": 320,
+   "y": 133.98,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Albstadtweg Nord"
+  },
+  {
+   "id": "alb_s",
+   "x": 320,
+   "y": -106.02,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Albstadtweg Süd"
+  },
+  {
+   "id": "ost",
+   "x": 500,
+   "y": 9.65,
+   "control": "none",
+   "kind": "end",
+   "boundary": true,
+   "estimated": [
+    "x",
+    "y"
+   ],
+   "label": "Vaihinger Straße Ost"
+  }
+ ],
+ "edges": [
+  {
+   "id": "west_quer",
+   "from": "west",
+   "to": "quer",
+   "name": "Möhringer Landstraße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -430,
+     -12.44
+    ],
+    [
+     -410,
+     -12.99
+    ],
+    [
+     -390,
+     -13.43
+    ],
+    [
+     -370,
+     -13.75
+    ],
+    [
+     -350,
+     -13.94
+    ],
+    [
+     -330,
+     -14
+    ],
+    [
+     -310,
+     -13.94
+    ],
+    [
+     -290,
+     -13.75
+    ],
+    [
+     -270,
+     -13.43
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "quer_west",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "quer_west",
+   "from": "quer",
+   "to": "west",
+   "name": "Möhringer Landstraße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -270,
+     -13.43
+    ],
+    [
+     -290,
+     -13.75
+    ],
+    [
+     -310,
+     -13.94
+    ],
+    [
+     -330,
+     -14
+    ],
+    [
+     -350,
+     -13.94
+    ],
+    [
+     -370,
+     -13.75
+    ],
+    [
+     -390,
+     -13.43
+    ],
+    [
+     -410,
+     -12.99
+    ],
+    [
+     -430,
+     -12.44
+    ]
+   ],
+   "approach": "none",
+   "reverse": "west_quer",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "quer_s_quer",
+   "from": "quer_s",
+   "to": "quer",
+   "name": "Querstraße (Platzhalter)",
+   "lanes": 1,
+   "speedKmh": 30,
+   "geometry": [
+    [
+     -270,
+     -133.43
+    ],
+    [
+     -270,
+     -113.43
+    ],
+    [
+     -270,
+     -93.43
+    ],
+    [
+     -270,
+     -73.43
+    ],
+    [
+     -270,
+     -53.43
+    ],
+    [
+     -270,
+     -33.43
+    ],
+    [
+     -270,
+     -13.43
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "quer_quer_s",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "quer_quer_s",
+   "from": "quer",
+   "to": "quer_s",
+   "name": "Querstraße (Platzhalter)",
+   "lanes": 1,
+   "speedKmh": 30,
+   "geometry": [
+    [
+     -270,
+     -13.43
+    ],
+    [
+     -270,
+     -33.43
+    ],
+    [
+     -270,
+     -53.43
+    ],
+    [
+     -270,
+     -73.43
+    ],
+    [
+     -270,
+     -93.43
+    ],
+    [
+     -270,
+     -113.43
+    ],
+    [
+     -270,
+     -133.43
+    ]
+   ],
+   "approach": "none",
+   "reverse": "quer_s_quer",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "quer_kv_w",
+   "from": "quer",
+   "to": "kv_w",
+   "name": "Möhringer Landstraße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -270,
+     -13.43
+    ],
+    [
+     -249.5,
+     -12.99
+    ],
+    [
+     -229,
+     -12.42
+    ],
+    [
+     -208.5,
+     -11.73
+    ],
+    [
+     -188,
+     -10.93
+    ],
+    [
+     -167.5,
+     -10.02
+    ],
+    [
+     -147,
+     -9.02
+    ],
+    [
+     -126.5,
+     -7.93
+    ],
+    [
+     -106,
+     -6.77
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "kv_w_quer",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "kv_w_quer",
+   "from": "kv_w",
+   "to": "quer",
+   "name": "Möhringer Landstraße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -106,
+     -6.77
+    ],
+    [
+     -126.5,
+     -7.93
+    ],
+    [
+     -147,
+     -9.02
+    ],
+    [
+     -167.5,
+     -10.02
+    ],
+    [
+     -188,
+     -10.93
+    ],
+    [
+     -208.5,
+     -11.73
+    ],
+    [
+     -229,
+     -12.42
+    ],
+    [
+     -249.5,
+     -12.99
+    ],
+    [
+     -270,
+     -13.43
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "quer_kv_w",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "wall_kv_s",
+   "from": "wall",
+   "to": "kv_s",
+   "name": "Am Wallgraben",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -90,
+     -155.82
+    ],
+    [
+     -90,
+     -136.68
+    ],
+    [
+     -90,
+     -117.53
+    ],
+    [
+     -90,
+     -98.39
+    ],
+    [
+     -90,
+     -79.25
+    ],
+    [
+     -90,
+     -60.1
+    ],
+    [
+     -90,
+     -40.96
+    ],
+    [
+     -90,
+     -21.82
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "kv_s_wall",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "kv_s_wall",
+   "from": "kv_s",
+   "to": "wall",
+   "name": "Am Wallgraben",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -90,
+     -21.82
+    ],
+    [
+     -90,
+     -40.96
+    ],
+    [
+     -90,
+     -60.1
+    ],
+    [
+     -90,
+     -79.25
+    ],
+    [
+     -90,
+     -98.39
+    ],
+    [
+     -90,
+     -117.53
+    ],
+    [
+     -90,
+     -136.68
+    ],
+    [
+     -90,
+     -155.82
+    ]
+   ],
+   "approach": "none",
+   "reverse": "wall_kv_s",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "kv_w_kv_s",
+   "from": "kv_w",
+   "to": "kv_s",
+   "name": "Kreisverkehr",
+   "lanes": 1,
+   "speedKmh": 25,
+   "geometry": [
+    [
+     -106,
+     -5.82
+    ],
+    [
+     -105.69,
+     -8.94
+    ],
+    [
+     -104.78,
+     -11.94
+    ],
+    [
+     -103.3,
+     -14.71
+    ],
+    [
+     -101.31,
+     -17.13
+    ],
+    [
+     -98.89,
+     -19.12
+    ],
+    [
+     -96.12,
+     -20.6
+    ],
+    [
+     -93.12,
+     -21.51
+    ],
+    [
+     -90,
+     -21.82
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "kv_s_kv_o",
+   "from": "kv_s",
+   "to": "kv_o",
+   "name": "Kreisverkehr",
+   "lanes": 1,
+   "speedKmh": 25,
+   "geometry": [
+    [
+     -90,
+     -21.82
+    ],
+    [
+     -86.88,
+     -21.51
+    ],
+    [
+     -83.88,
+     -20.6
+    ],
+    [
+     -81.11,
+     -19.12
+    ],
+    [
+     -78.69,
+     -17.13
+    ],
+    [
+     -76.7,
+     -14.71
+    ],
+    [
+     -75.22,
+     -11.94
+    ],
+    [
+     -74.31,
+     -8.94
+    ],
+    [
+     -74,
+     -5.82
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "kv_o_kv_w",
+   "from": "kv_o",
+   "to": "kv_w",
+   "name": "Kreisverkehr",
+   "lanes": 1,
+   "speedKmh": 25,
+   "geometry": [
+    [
+     -74,
+     -5.82
+    ],
+    [
+     -75.22,
+     0.3
+    ],
+    [
+     -78.69,
+     5.49
+    ],
+    [
+     -83.88,
+     8.96
+    ],
+    [
+     -90,
+     10.18
+    ],
+    [
+     -96.12,
+     8.96
+    ],
+    [
+     -101.31,
+     5.49
+    ],
+    [
+     -104.78,
+     0.3
+    ],
+    [
+     -106,
+     -5.82
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "kv_o_r_w",
+   "from": "kv_o",
+   "to": "r_w",
+   "name": "Möhringer Landstraße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     -74,
+     -4.83
+    ],
+    [
+     -53.43,
+     -3.52
+    ],
+    [
+     -32.86,
+     -2.18
+    ],
+    [
+     -12.29,
+     -0.82
+    ],
+    [
+     8.29,
+     0.55
+    ],
+    [
+     28.86,
+     1.92
+    ],
+    [
+     49.43,
+     3.26
+    ],
+    [
+     70,
+     4.58
+    ]
+   ],
+   "approach": "none",
+   "reverse": "r_w_kv_o",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "r_w_kv_o",
+   "from": "r_w",
+   "to": "kv_o",
+   "name": "Möhringer Landstraße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     70,
+     4.58
+    ],
+    [
+     49.43,
+     3.26
+    ],
+    [
+     28.86,
+     1.92
+    ],
+    [
+     8.29,
+     0.55
+    ],
+    [
+     -12.29,
+     -0.82
+    ],
+    [
+     -32.86,
+     -2.18
+    ],
+    [
+     -53.43,
+     -3.52
+    ],
+    [
+     -74,
+     -4.83
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "kv_o_r_w",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "r_w_rampe",
+   "from": "r_w",
+   "to": "rampe",
+   "name": "Vaihinger Straße",
+   "lanes": 2,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     70,
+     4.58
+    ],
+    [
+     90,
+     5.82
+    ],
+    [
+     110,
+     7
+    ],
+    [
+     130,
+     8.12
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "rampe_r_w",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "rampe_r_w",
+   "from": "rampe",
+   "to": "r_w",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     130,
+     8.12
+    ],
+    [
+     110,
+     7
+    ],
+    [
+     90,
+     5.82
+    ],
+    [
+     70,
+     4.58
+    ]
+   ],
+   "approach": "none",
+   "reverse": "r_w_rampe",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "ramp_n_r_n",
+   "from": "ramp_n",
+   "to": "r_n",
+   "name": "Rampe Nord-Süd-Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     130,
+     178.12
+    ],
+    [
+     130,
+     159.79
+    ],
+    [
+     130,
+     141.46
+    ],
+    [
+     130,
+     123.12
+    ],
+    [
+     130,
+     104.79
+    ],
+    [
+     130,
+     86.46
+    ],
+    [
+     130,
+     68.12
+    ]
+   ],
+   "approach": "none",
+   "reverse": "r_n_ramp_n",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "r_n_ramp_n",
+   "from": "r_n",
+   "to": "ramp_n",
+   "name": "Rampe Nord-Süd-Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     130,
+     68.12
+    ],
+    [
+     130,
+     86.46
+    ],
+    [
+     130,
+     104.79
+    ],
+    [
+     130,
+     123.12
+    ],
+    [
+     130,
+     141.46
+    ],
+    [
+     130,
+     159.79
+    ],
+    [
+     130,
+     178.12
+    ]
+   ],
+   "approach": "none",
+   "reverse": "ramp_n_r_n",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "r_n_rampe",
+   "from": "r_n",
+   "to": "rampe",
+   "name": "Rampe Nord-Süd-Straße",
+   "lanes": 2,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     130,
+     68.12
+    ],
+    [
+     130,
+     48.12
+    ],
+    [
+     130,
+     28.12
+    ],
+    [
+     130,
+     8.12
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "rampe_r_n",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "rampe_r_n",
+   "from": "rampe",
+   "to": "r_n",
+   "name": "Rampe Nord-Süd-Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     130,
+     8.12
+    ],
+    [
+     130,
+     28.12
+    ],
+    [
+     130,
+     48.12
+    ],
+    [
+     130,
+     68.12
+    ]
+   ],
+   "approach": "none",
+   "reverse": "r_n_rampe",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "rampe_a_w",
+   "from": "rampe",
+   "to": "a_w",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     130,
+     8.12
+    ],
+    [
+     148.57,
+     9.1
+    ],
+    [
+     167.14,
+     10
+    ],
+    [
+     185.71,
+     10.83
+    ],
+    [
+     204.29,
+     11.57
+    ],
+    [
+     222.86,
+     12.22
+    ],
+    [
+     241.43,
+     12.78
+    ],
+    [
+     260,
+     13.23
+    ]
+   ],
+   "approach": "none",
+   "reverse": "a_w_rampe",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "a_w_rampe",
+   "from": "a_w",
+   "to": "rampe",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     260,
+     13.23
+    ],
+    [
+     241.43,
+     12.78
+    ],
+    [
+     222.86,
+     12.22
+    ],
+    [
+     204.29,
+     11.57
+    ],
+    [
+     185.71,
+     10.83
+    ],
+    [
+     167.14,
+     10
+    ],
+    [
+     148.57,
+     9.1
+    ],
+    [
+     130,
+     8.12
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "rampe_a_w",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "a_w_alb",
+   "from": "a_w",
+   "to": "alb",
+   "name": "Vaihinger Straße",
+   "lanes": 2,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     260,
+     13.23
+    ],
+    [
+     280,
+     13.61
+    ],
+    [
+     300,
+     13.86
+    ],
+    [
+     320,
+     13.98
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "alb_a_w",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "alb_a_w",
+   "from": "alb",
+   "to": "a_w",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     320,
+     13.98
+    ],
+    [
+     300,
+     13.86
+    ],
+    [
+     280,
+     13.61
+    ],
+    [
+     260,
+     13.23
+    ]
+   ],
+   "approach": "none",
+   "reverse": "a_w_alb",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "alb_a_o",
+   "from": "alb",
+   "to": "a_o",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     320,
+     13.98
+    ],
+    [
+     340,
+     13.98
+    ],
+    [
+     360,
+     13.86
+    ],
+    [
+     380,
+     13.6
+    ]
+   ],
+   "approach": "none",
+   "reverse": "a_o_alb",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "a_o_alb",
+   "from": "a_o",
+   "to": "alb",
+   "name": "Vaihinger Straße",
+   "lanes": 2,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     380,
+     13.6
+    ],
+    [
+     360,
+     13.86
+    ],
+    [
+     340,
+     13.98
+    ],
+    [
+     320,
+     13.98
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "alb_a_o",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "a_o_ost",
+   "from": "a_o",
+   "to": "ost",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     380,
+     13.6
+    ],
+    [
+     400,
+     13.23
+    ],
+    [
+     420,
+     12.73
+    ],
+    [
+     440,
+     12.12
+    ],
+    [
+     460,
+     11.4
+    ],
+    [
+     480,
+     10.57
+    ],
+    [
+     500,
+     9.65
+    ]
+   ],
+   "approach": "none",
+   "reverse": "ost_a_o",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "ost_a_o",
+   "from": "ost",
+   "to": "a_o",
+   "name": "Vaihinger Straße",
+   "lanes": 1,
+   "speedKmh": 50,
+   "geometry": [
+    [
+     500,
+     9.65
+    ],
+    [
+     480,
+     10.57
+    ],
+    [
+     460,
+     11.4
+    ],
+    [
+     440,
+     12.12
+    ],
+    [
+     420,
+     12.73
+    ],
+    [
+     400,
+     13.23
+    ],
+    [
+     380,
+     13.6
+    ]
+   ],
+   "approach": "none",
+   "reverse": "a_o_ost",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "alb_n_alb",
+   "from": "alb_n",
+   "to": "alb",
+   "name": "Albstadtweg",
+   "lanes": 1,
+   "speedKmh": 30,
+   "geometry": [
+    [
+     320,
+     133.98
+    ],
+    [
+     320,
+     113.98
+    ],
+    [
+     320,
+     93.98
+    ],
+    [
+     320,
+     73.98
+    ],
+    [
+     320,
+     53.98
+    ],
+    [
+     320,
+     33.98
+    ],
+    [
+     320,
+     13.98
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "alb_alb_n",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "alb_alb_n",
+   "from": "alb",
+   "to": "alb_n",
+   "name": "Albstadtweg",
+   "lanes": 1,
+   "speedKmh": 30,
+   "geometry": [
+    [
+     320,
+     13.98
+    ],
+    [
+     320,
+     33.98
+    ],
+    [
+     320,
+     53.98
+    ],
+    [
+     320,
+     73.98
+    ],
+    [
+     320,
+     93.98
+    ],
+    [
+     320,
+     113.98
+    ],
+    [
+     320,
+     133.98
+    ]
+   ],
+   "approach": "none",
+   "reverse": "alb_n_alb",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "alb_s_alb",
+   "from": "alb_s",
+   "to": "alb",
+   "name": "Albstadtweg",
+   "lanes": 1,
+   "speedKmh": 30,
+   "geometry": [
+    [
+     320,
+     -106.02
+    ],
+    [
+     320,
+     -86.02
+    ],
+    [
+     320,
+     -66.02
+    ],
+    [
+     320,
+     -46.02
+    ],
+    [
+     320,
+     -26.02
+    ],
+    [
+     320,
+     -6.02
+    ],
+    [
+     320,
+     13.98
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "alb_alb_s",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  },
+  {
+   "id": "alb_alb_s",
+   "from": "alb",
+   "to": "alb_s",
+   "name": "Albstadtweg",
+   "lanes": 1,
+   "speedKmh": 30,
+   "geometry": [
+    [
+     320,
+     13.98
+    ],
+    [
+     320,
+     -6.02
+    ],
+    [
+     320,
+     -26.02
+    ],
+    [
+     320,
+     -46.02
+    ],
+    [
+     320,
+     -66.02
+    ],
+    [
+     320,
+     -86.02
+    ],
+    [
+     320,
+     -106.02
+    ]
+   ],
+   "approach": "none",
+   "reverse": "alb_s_alb",
+   "laneTurns": null,
+   "estimated": [
+    "lanes",
+    "speedKmh",
+    "geometry"
+   ]
+  }
+ ],
+ "connections": [],
+ "signals": [],
+ "warnings": [
+  "Schematisches Netz, nicht für Aussagen über die echte Straße geeignet."
+ ]
+}

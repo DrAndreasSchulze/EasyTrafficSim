@@ -1,0 +1,504 @@
+// Mikroskopische Verkehrssimulation: jedes Fahrzeug fährt einzeln.
+// Folgemodell: Intelligent Driver Model (Treiber u. a. 2000). Läuft im Browser und in Node.
+import { compile, findRoute } from './network.js';
+import { completeScenario } from './scenario.js';
+import { signalState } from './signals.js';
+import { Metrics, QUEUE_SPEED } from './metrics.js';
+
+export const DT = 0.2;
+const LOOKAHEAD = 90;
+const P = { accel: 1.8, truckAccel: 1.0, brake: 2.5, headway: 0.95, gap: 2, hardBrake: 4.5 };
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+
+/** Zeit, um aus Tempo v mit Beschleunigung a (bis vmax) die Strecke d zu fahren. */
+function timeTo(d, v, vmax, a) {
+  if (d <= 0) return 0;
+  vmax = Math.max(vmax, v, 0.1);
+  const dAcc = (vmax * vmax - v * v) / (2 * a);
+  return d < dAcc ? (Math.sqrt(v * v + 2 * a * d) - v) / a : (vmax - v) / a + (d - dAcc) / vmax;
+}
+
+export class Simulation {
+  constructor(network, scenario) {
+    this.time = 0;
+    this.vehicles = [];
+    this.nextId = 1;
+    this.sources = new Map();
+    this.load(network, scenario);
+  }
+
+  /** Netz und Szenario setzen. Fahrzeuge bleiben, soweit ihre Spur noch existiert. */
+  load(network, scenario) {
+    this.rt = compile(network);
+    this.scenario = completeScenario(this.rt, scenario);
+    this.routes = new Map();
+    let removed = 0;
+    this.vehicles = this.vehicles.filter((v) => {
+      const e = v.path.kind === 'lane' && this.rt.edges.get(v.path.edge.id);
+      const path = e ? e.lanes[v.path.index] : this.rt.conns.get(v.path.id);
+      const old = v.path.len;
+      if (path) {
+        v.path = path;
+        v.s = Math.min(path.len, (v.s * path.len) / old);
+        v.trail = [];
+        v.granted = null;
+        v.plan = new Map();
+        const from = path.kind === 'lane' ? path.edge : path.toEdge;
+        const route = this.route(from, v.dest);
+        if (route) { v.route = path.kind === 'lane' ? route : [path.fromEdge, ...route]; v.ri = 0; return true; }
+      }
+      removed++;
+      return false;
+    });
+    // Netzänderungen können Fahrzeuge übereinander schieben; die hinteren werden entfernt.
+    this.index();
+    const drop = new Set();
+    for (const p of this.paths()) for (let i = 1; i < p.occ.length; i++) {
+      const a = p.occ[i - 1], b = p.occ[i];
+      if (a.v !== b.v && b.s - b.v.length < a.s && !drop.has(b.v)) drop.add(a.v);
+    }
+    this.vehicles = this.vehicles.filter((v) => !drop.has(v));
+    this.index();
+    for (const id of [...this.sources.keys()]) if (!(id in this.scenario.demand.origins)) this.sources.delete(id);
+    for (const id of Object.keys(this.scenario.demand.origins)) this.source(id);
+    for (const s of this.sources.values()) for (const v of s.queue) v.route = null;
+    this.resetMetrics();
+    return removed + drop.size;
+  }
+
+  /** Nur Nachfrage und Ampeln ändern. Das Netz und alle Fahrzeuge bleiben unberührt. */
+  setScenario(scenario) {
+    this.scenario = completeScenario(this.rt, scenario);
+    for (const id of [...this.sources.keys()]) if (!(id in this.scenario.demand.origins)) this.sources.delete(id);
+    this.resetMetrics();
+  }
+
+  * paths() {
+    for (const e of this.rt.edges.values()) yield* e.lanes;
+    yield* this.rt.conns.values();
+  }
+
+  source(id) {
+    if (!this.sources.has(id)) {
+      this.sources.set(id, { id, rand: rng(this.scenario.seed * 7919 + hash(id)), need: null, queue: [] });
+    }
+    return this.sources.get(id);
+  }
+
+  resetMetrics() { this.metrics = new Metrics(this.rt, this.time); }
+
+  route(edge, dest) {
+    const key = `${edge.id}|${dest}`;
+    if (!this.routes.has(key)) this.routes.set(key, findRoute(this.rt, edge, dest));
+    return this.routes.get(key);
+  }
+
+  signal(conn) {
+    const p = conn.node.signal && this.scenario.signals[conn.node.id];
+    return p ? signalState(p, conn.movement, this.time) : 'green';
+  }
+
+  // ---- Nachfrage ----
+
+  arrivals() {
+    const { origins, destinations } = this.scenario.demand;
+    for (const [id, perHour] of Object.entries(origins)) {
+      const src = this.source(id);
+      // Zufällige Ankünfte (Poisson). Der Rest wird in "Fahrzeugen" geführt, damit Änderungen der Menge sofort greifen.
+      src.need ??= -Math.log(1 - src.rand());
+      src.need -= (perHour / 3600) * DT;
+      while (src.need <= 0) {
+        src.need += -Math.log(1 - src.rand());
+        const r = src.rand(), truck = src.rand() < this.scenario.truckShare, spread = src.rand();
+        const starts = this.rt.nodes.get(id).out;
+        const options = Object.entries(destinations).filter(([d, w]) => d !== id && w > 0 && starts.some((e) => this.route(e, d)));
+        const total = options.reduce((s, [, w]) => s + w, 0);
+        if (!total) continue;
+        let x = r * total, dest = options.at(-1)[0];
+        for (const [d, w] of options) { x -= w; if (x <= 0) { dest = d; break; } }
+        src.queue.push({
+          id: this.nextId++, dest, truck, length: truck ? 10 : 4.5, accel: truck ? P.truckAccel : P.accel,
+          ri: 0, temper: 0.92 + 0.16 * spread, t0: this.time, segT0: this.time, segFree: 0, segWait: 0, wait: 0, free: 0,
+        });
+        this.metrics.spawned++;
+        const born = src.queue.at(-1);
+        const way = starts.map((e) => this.route(e, dest)).filter(Boolean).sort((a, b) => a.length - b.length)[0];
+        this.metrics.arrive(way, 0);
+        born.route = way;
+      }
+      while (src.queue.length && this.insert(id, src.queue[0])) src.queue.shift();
+      for (const v of src.queue) { v.wait += DT; v.segWait += DT; }
+    }
+  }
+
+  insert(nodeId, v) {
+    if (!v.route) {
+      const all = this.rt.nodes.get(nodeId).out.map((e) => this.route(e, v.dest)).filter(Boolean);
+      if (!all.length) return true; // Ziel nicht mehr erreichbar
+      v.route = all.sort((a, b) => a.length - b.length)[0];
+    }
+    const edge = v.route[0];
+    let best = null, bestGap = 0;
+    const depth = edge.lanes.map((l) => this.laneDepth(l, v.route, 0)), deepest = Math.max(...depth);
+    const choice = edge.lanes.filter((l, i) => !l.bus && depth[i] === deepest);
+    for (const lane of choice) {
+      const first = lane.occ[0];
+      const gap = first ? first.s - first.v.length : lane.len + 50;
+      if (gap < P.gap + 1) continue;
+      if (gap > bestGap) { best = lane; bestGap = gap; }
+    }
+    if (!best) return false;
+    const lead = best.occ[0];
+    const real = lead ? lead.s - lead.v.length : Infinity;
+    Object.assign(v, {
+      path: best, s: 0, trail: [], ri: 0, plan: new Map(), lateral: 0, cool: 0, stuck: 0, stopped: false, blocked: null, granted: null,
+      speed: Math.min(edge.vmax, lead ? lead.v.speed + Math.max(0, real - P.gap) * 0.4 : Infinity),
+    });
+    v.free += edge.freeTime; v.segFree += edge.freeTime;
+    this.vehicles.push(v);
+    best.occ.unshift({ v, s: 0 });
+    return true;
+  }
+
+  // ---- Lage der Fahrzeuge ----
+
+  /** Trägt jedes Fahrzeug auf allen Wegen ein, die es mit seiner Länge überdeckt. */
+  index() {
+    for (const p of this.paths()) { p.occ.length = 0; if (p.approaching) p.approaching.length = 0; }
+    for (const v of this.vehicles) {
+      v.path.occ.push({ v, s: v.s });
+      let s = v.s;
+      const keep = [];
+      for (const p of v.trail) {
+        if (s >= v.length) break;
+        s += p.len;
+        p.occ.push({ v, s });
+        keep.push(p);
+      }
+      v.trail = keep;
+    }
+    for (const p of this.paths()) p.occ.sort((a, b) => a.s - b.s);
+  }
+
+  /** Wie viele Kanten der Route (höchstens max) schafft v ab dieser Spur ohne Spurwechsel? Ende der Route zählt als max. */
+  laneDepth(lane, route, ri, max = 4) {
+    if (lane.bus) return -1;
+    const next = route[ri + 1];
+    if (!next || max === 0) return max;
+    let best = 0;
+    for (const c of lane.conns) {
+      if (c.toEdge === next && !c.to.bus) best = Math.max(best, 1 + this.laneDepth(c.to, route, ri + 1, max - 1));
+    }
+    return best;
+  }
+
+  /** Verbindung, mit der das Fahrzeug die Spur verlassen will. null = falsche Spur, undefined = Ziel erreicht. */
+  nextConn(v, lane, ri) {
+    const next = v.route[ri + 1];
+    if (!next) return undefined;
+    if (v.plan.has(lane)) return v.plan.get(lane);
+    let best = null, score = -Infinity;
+    for (const c of lane.conns) {
+      if (c.toEdge !== next || c.to.bus) continue;
+      const x = this.laneDepth(c.to, v.route, ri + 1) * 1000 - c.to.occ.length * 2 - c.occ.length - Math.abs(c.to.index - lane.index) * 0.5;
+      if (x > score) { best = c; score = x; }
+    }
+    if (lane.bus) best = null;
+    v.plan.set(lane, best);
+    return best;
+  }
+
+  /** Weg voraus als Liste { path, off }, off = Abstand der Fahrzeugfront zum Wegbeginn. */
+  scan(v) {
+    const chain = [{ path: v.path, off: -v.s }];
+    let ri = v.ri, p = v.path, off = -v.s;
+    v.end = null;
+    while (off + p.len < LOOKAHEAD) {
+      off += p.len;
+      if (p.kind === 'conn') { p = p.to; ri++; } else {
+        const c = this.nextConn(v, p, ri);
+        if (c === undefined) break;
+        if (c === null) { v.end = { dist: off, wrongLane: true }; break; }
+        const sig = this.signal(c);
+        const need = (v.speed * v.speed) / (2 * Math.max(off - 0.5, 0.1));
+        if (sig === 'red' || sig === 'redyellow' ? need < 8 : sig === 'yellow' && need < 3) { v.end = { dist: off, signal: true }; break; }
+        c.approaching.push({ v, off });
+        p = c;
+      }
+      chain.push({ path: p, off });
+    }
+    v.chain = chain;
+  }
+
+  // ---- Regeln an Knoten ----
+
+  /** Muss v vor Konflikt k warten? off = Abstand der Front zum Beginn der Verbindung c. */
+  mustWait(v, c, off, k) {
+    const dIn = off + k.in - 1;
+    const tIn = timeTo(dIn, v.speed, c.vmax, v.accel);
+    const d = k.other;
+    // Beim Einfädeln genügt eine Lücke, beim Kreuzen muss das ganze Fahrzeug durch sein.
+    const tOut = d.to === c.to ? tIn + 1.2 : timeTo(off + k.out + v.length + 1, v.speed, c.vmax, v.accel);
+    // Fahrzeuge in der Kreuzung und solche, die fest zugesagt einfahren
+    const inside = [...d.occ, ...d.approaching.filter((x) => x.v.granted === d && x.off > 0).map((x) => ({ v: x.v, s: -x.off }))];
+    for (const o of inside) {
+      const u = o.v;
+      if (u === v || o.s - u.length > k.otherOut) continue;
+      const toIn = k.otherIn - o.s;
+      if (toIn > 0) {
+        // Vorgezogene Linksabbieger warten vor der Konfliktfläche und lassen den Gegenverkehr durch.
+        const wait = d.pullAt - o.s;
+        if (k.hasPriority && d.pullAt && wait > 0.5 && wait > (u.speed * u.speed) / (2 * P.brake)) continue;
+        // Beide schon in der Kreuzung: wer der Konfliktfläche näher ist, fährt.
+        if (off <= 0 && !(k.yields && c.pullAt) && (toIn > dIn + 1 || (toIn === dIn + 1 && u.id > v.id))) continue;
+      }
+      const leaves = timeTo(k.otherOut + u.length - o.s, u.speed, d.vmax, u.accel * 0.7);
+      if (u.speed < 1 || leaves > tIn - 0.4) return true;
+    }
+    if (off <= 0 && !(k.yields && c.pullAt && off + c.pullAt > 0.3)) return false; // drin heißt: nicht mehr warten, sondern räumen
+    const sameEdge = c.fromEdge === d.fromEdge;
+    const equal = !k.yields && !k.hasPriority && (sameEdge || !c.node.signal);
+    if (!k.yields && !equal) return false;
+    const margin = c.node.signal ? 0.8 : 1.6;
+    for (const a of d.approaching) {
+      const u = a.v;
+      if (u === v || a.off <= 0) continue;
+      if (equal && (a.off > off || (a.off === off && u.id > v.id))) continue; // gleichrangig: wer näher ist, fährt zuerst
+      if (u.blocked === d && u.speed < 2) continue;
+      if (u.speed < 1 && a.off > 6) continue; // steht selbst noch in der Schlange
+      const uIn = timeTo(a.off + k.otherIn, u.speed, Math.max(d.vmax, u.speed), u.accel);
+      const uOut = timeTo(a.off + k.otherOut + u.length, u.speed, d.vmax, u.accel);
+      if (uIn < tOut + margin && uOut > tIn - 0.5) {
+        // Rechts-vor-links ohne Ende: wer am längsten steht, fährt.
+        if (!c.node.signal && c.fromEdge.approach !== 'yield' && c.fromEdge.approach !== 'stop' && u.speed < 0.5 && v.stuck > 3 && v.stuck > u.stuck) continue;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Ist hinter der Kreuzung Platz? Verhindert zugestellte Kreuzungen.
+   * Zählt alle Fahrzeuge, die vor v noch in denselben Stauraum müssen, bis zum ersten langsamen Fahrzeug darin.
+   */
+  noRoom(v, c, strict = false) {
+    if (c.node.joint || c.fromEdge.roundabout || !c.conflicts.length) return false;
+    const own = v.length + P.gap + 1;
+    let need = own;
+    const front = v.path === c ? v.s : -1; // wer hinter v fährt, zählt nicht
+    for (const o of c.occ) if (o.v.path === c && o.s > front && o.v !== v) need += o.v.length + P.gap;
+    for (const k of c.conflicts) if (k.other.to === c.to) for (const o of k.other.occ) if (o.v.path === k.other && (!strict || o.s > k.otherIn)) need += o.v.length + P.gap;
+    const ring = c.toEdge.ring;
+    if (ring) { // in einen vollen Kreisverkehr fährt niemand mehr ein
+      const inside = new Set(ring.paths.flatMap((p) => p.occ.map((o) => o.v)));
+      let used = own;
+      for (const u of inside) used += u.length + P.gap;
+      if (inside.size && used > ring.len * 0.6) return true;
+    }
+    let pos = 0;
+    for (const lane of c.storage) {
+      for (const o of lane.occ) {
+        if (o.v === v || o.v.path !== lane) continue;
+        if (o.v.speed < 3) return pos + o.s - o.v.length < need;
+        need += o.v.length + P.gap;
+      }
+      pos += lane.len;
+    }
+    // Vor einer grünen Ampel fließt der Stauraum ab, sonst muss jeder hineinpassen.
+    const last = c.storage.at(-1);
+    if (!strict && last.edge.node.signal && last.conns.some((x) => this.signal(x) === 'green')) return false;
+    return !strict && !ring && need > own && pos < need;
+  }
+
+  accelFor(v) {
+    let limit = v.path.vmax * v.temper;
+    let acc = Infinity;
+    const follow = (gap, dv, v0) => {
+      const star = P.gap + Math.max(0, v.speed * P.headway + (v.speed * dv) / (2 * Math.sqrt(v.accel * P.brake)));
+      return v.accel * (1 - (v.speed / v0) ** 4 - (star / Math.max(gap, 0.1)) ** 2);
+    };
+    // Vor langsameren Abschnitten rechtzeitig bremsen
+    for (const { path, off } of v.chain) {
+      const vm = path.vmax * v.temper;
+      if (off > 0 && vm < v.speed) {
+        const b = (v.speed ** 2 - vm ** 2) / (2 * Math.max(off, 0.5));
+        if (b > 1.6) acc = Math.min(acc, -Math.min(b, 4));
+      }
+    }
+    // Vordermann
+    let ahead = Infinity;
+    for (const { path, off } of v.chain) {
+      let lead = null;
+      for (const o of path.occ) if (o.v !== v && (path !== v.path || o.s > v.s || (o.s === v.s && o.v.id < v.id))) { lead = o; break; }
+      if (lead) {
+        ahead = off + lead.s - lead.v.length;
+        acc = Math.min(acc, follow(ahead, v.speed - lead.v.speed, limit));
+        break;
+      }
+    }
+    const m = v.letIn;
+    if (m && m.path.kind === 'lane' && m.path.edge === v.path.edge) {
+      const gap = m.s - m.length - v.s;
+      if (gap > 0) acc = Math.min(acc, Math.max(-2, follow(gap, v.speed - m.speed, limit)));
+    }
+    // Haltepunkte: Signal, falsche Spur, Vorrang, Stoppschild, Rückstau hinter der Kreuzung
+    let stop = v.end ? v.end.dist : Infinity;
+    v.blocked = null;
+    for (const { path: c, off } of v.chain) {
+      if (off > ahead || off > stop) break;
+      if (c.kind !== 'conn') continue;
+      const brakeable = (x) => (v.speed * v.speed) / (2 * Math.max(x - 0.3, 0.05)) <= P.hardBrake;
+      const before = stop;
+      if (off > 0 && brakeable(off)) {
+        if (c.fromEdge.approach === 'stop' && !c.node.signal && !v.stopped) stop = Math.min(stop, off);
+        if (this.noRoom(v, c)) stop = Math.min(stop, off);
+      }
+      // Vorgezogene Linksabbieger räumen erst, wenn sie ganz aus der Kreuzung herauskommen.
+      const pull = off + c.pullAt - 1;
+      if (c.pullAt && pull > -0.7 && brakeable(pull) && this.noRoom(v, c, true)) stop = Math.min(stop, pull);
+      for (const k of c.conflicts) {
+        if (off <= 0 && off + k.in <= 0.3) continue; // schon in der Konfliktfläche
+        // Linksabbieger ziehen an Ampeln bis vor die erste Konfliktfläche in die Kreuzung vor.
+        const at = off > 0 && !(c.pullAt && k.yields) ? off : off + (k.yields && c.pullAt ? c.pullAt : k.in) - 1;
+        if (at < stop && brakeable(at) && this.mustWait(v, c, off, k)) stop = at;
+      }
+      if (stop < before) v.blocked = c;
+      if (off > 0) {
+        if (stop < Infinity) { if (v.granted === c) v.granted = null; } else if (off < 2 || !brakeable(off + 1)) v.granted = c;
+      }
+    }
+    if (stop < Infinity) acc = Math.min(acc, follow(stop + P.gap - 0.5, v.speed, limit));
+    v.lineDist = stop;
+    return Math.min(acc, v.accel * (1 - (v.speed / limit) ** 4));
+  }
+
+  changeLane(v) {
+    const lane = v.path;
+    if (lane.kind !== 'lane' || lane.edge.lanes.length < 2 || v.cool > 0 || v.s < v.length + 1 || lane.len - v.s < 4) return;
+    const depth = lane.edge.lanes.map((l) => this.laneDepth(l, v.route, v.ri)), deepest = Math.max(...depth);
+    const ok = (l) => !l.bus && depth[l.index] === deepest;
+    const good = ok(lane);
+    let options = [lane.edge.lanes[lane.index - 1], lane.edge.lanes[lane.index + 1]].filter(Boolean);
+    if (!good) {
+      const targets = lane.edge.lanes.filter(ok).map((l) => l.index);
+      if (!targets.length) return;
+      const t = targets.reduce((a, b) => (Math.abs(b - lane.index) < Math.abs(a - lane.index) ? b : a));
+      options = [lane.edge.lanes[lane.index + Math.sign(t - lane.index)]];
+    } else options = options.filter(ok);
+    const around = (l, s) => {
+      let front = null, back = null;
+      for (const o of l.occ) if (o.v !== v) { if (o.s >= s) { front = o; break; } back = o; }
+      return { gap: front ? front.s - front.v.length - s : 200, front, back };
+    };
+    const here = around(lane, v.s);
+    for (const l of options) {
+      const s = (v.s * l.len) / lane.len, a = around(l, s);
+      // Wer die Spur wechseln muss, wird vom Hintermann auf der Zielspur eingelassen.
+      if (!good && a.back && a.back.s < s) a.back.v.letIn = v;
+      if (a.gap < 1.5 + v.speed * 0.4) continue;
+      const rear = a.back ? s - v.length - a.back.s : Infinity;
+      if (a.back) {
+        const dv = Math.max(0, a.back.v.speed - v.speed);
+        if (rear < 1.5 + a.back.v.speed * (good ? 0.7 : 0.35) + (dv * dv) / (2 * (good ? 2 : 3.5))) continue;
+      }
+      if (good && !(here.gap < 40 && a.gap > here.gap + 15 && lane.len - v.s > 40)) continue;
+      lane.occ.splice(lane.occ.findIndex((o) => o.v === v), 1);
+      l.occ.push({ v, s });
+      l.occ.sort((x, y) => x.s - y.s);
+      v.lateral = l.index - lane.index; // nur Darstellung: gleitet auf 0
+      v.path = l; v.s = s; v.cool = good ? 6 : 2; v.plan = new Map();
+      return;
+    }
+  }
+
+  // ---- Zeitschritt ----
+
+  step() {
+    this.time += DT;
+    this.index();
+    this.arrivals();
+    for (const v of this.vehicles) v.letIn = null;
+    for (const v of this.vehicles) { v.cool -= DT; this.changeLane(v); }
+    for (const v of this.vehicles) this.scan(v);
+    for (const v of this.vehicles) v.acc = this.accelFor(v);
+    const gone = new Set();
+    for (const v of this.vehicles) {
+      const a = Math.max(-8, v.acc), nv = Math.max(0, v.speed + a * DT);
+      v.s += ((v.speed + nv) / 2) * DT;
+      v.speed = nv;
+      v.braking = a < -0.6;
+      v.lateral *= 0.9;
+      v.stuck = nv < 0.5 ? v.stuck + DT : 0;
+      if (nv < QUEUE_SPEED) { v.wait += DT; v.segWait += DT; }
+      if (nv < 0.3 && v.lineDist < 3) v.stopped = true;
+      while (v.s >= v.path.len) if (!this.advance(v)) { gone.add(v); break; }
+      if (v.end?.wrongLane && v.end.dist < 6 && v.stuck > 15) this.reroute(v);
+    }
+    if (gone.size) this.vehicles = this.vehicles.filter((v) => !gone.has(v));
+    this.metrics.time = this.time;
+    if (Math.floor(this.time) !== Math.floor(this.time - DT)) { this.index(); this.metrics.sampleQueues(this); }
+  }
+
+  advance(v) {
+    const p = v.path;
+    if (p.kind === 'conn') {
+      v.path = p.to; v.ri++;
+      v.free += p.toEdge.freeTime; v.segFree += p.toEdge.freeTime;
+    } else {
+      const c = this.nextConn(v, p, v.ri);
+      if (c === undefined) {
+        const time = this.time - v.t0;
+        this.metrics.trips.push({ time, wait: Math.max(0, time - v.free), standing: v.wait });
+        return false;
+      }
+      if (c === null) { v.s = p.len - 0.01; v.speed = 0; return true; }
+      if (!c.node.joint || c.node.signal) {
+        this.metrics.pass(p.edge, p.index, c.movement, Math.max(0, this.time - v.segT0 - v.segFree), v.segWait);
+        this.metrics.arrive(v.route, v.ri + 1);
+        v.segT0 = this.time; v.segFree = 0; v.segWait = 0;
+      }
+      v.free += c.len / c.vmax; v.segFree += c.len / c.vmax;
+      v.path = c; v.stopped = false;
+    }
+    v.trail.unshift(p);
+    v.s -= p.len;
+    return true;
+  }
+
+  /** Wer dauerhaft auf der falschen Spur steht, fährt dorthin weiter, wohin die Spur führt. */
+  reroute(v) {
+    const lane = v.path;
+    if (lane.kind !== 'lane') return;
+    for (const c of lane.conns) {
+      const keep = this.route(c.toEdge, v.dest);
+      const dest = keep ? v.dest : Object.keys(this.scenario.demand.destinations).find((d) => this.route(c.toEdge, d));
+      if (!dest) continue;
+      v.dest = dest;
+      v.route = [lane.edge, ...this.route(c.toEdge, dest)];
+      v.ri = 0; v.plan = new Map(); v.stuck = 0;
+      this.metrics.rerouted++;
+      return;
+    }
+  }
+
+  run(seconds) { for (let i = Math.round(seconds / DT); i > 0; i--) this.step(); return this; }
+}
+
+/** Eigenständiger Messlauf: Einschwingen, dann messen. */
+export function measure(network, scenario, { warmup = 900, duration = 3600 } = {}) {
+  const sim = new Simulation(network, scenario);
+  sim.run(warmup);
+  sim.resetMetrics();
+  sim.run(duration);
+  return sim.metrics.report();
+}

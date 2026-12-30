@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "description": "Verkehrssimulation auf Straßennetzen aus Kartenausschnitten",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "import": "node bin/import-osm.js",
     "serve": "node bin/serve.js",
-    "test": "node --test"
+    "test": "node --test",
+    "simulate": "node bin/simulate.js"
   }
 }

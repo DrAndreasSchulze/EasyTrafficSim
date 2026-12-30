@@ -1,0 +1,103 @@
+{
+ "format": "easytrafficsim-scenario",
+ "version": 1,
+ "name": "Spitzenstunde (geschätzt)",
+ "network": "moehringer-landstrasse-schematisch",
+ "note": "Alle Verkehrsmengen und Ampelzeiten sind geschätzt, keine Zählwerte.",
+ "estimated": [
+  "demand",
+  "signals",
+  "truckShare"
+ ],
+ "seed": 1,
+ "truckShare": 0.05,
+ "demand": {
+  "origins": {
+   "west": 450,
+   "quer_s": 60,
+   "wall": 300,
+   "ramp_n": 400,
+   "alb_n": 100,
+   "alb_s": 130,
+   "ost": 500
+  },
+  "destinations": {
+   "west": 450,
+   "quer_s": 50,
+   "wall": 300,
+   "ramp_n": 400,
+   "alb_n": 90,
+   "alb_s": 120,
+   "ost": 500
+  }
+ },
+ "signals": {
+  "rampe": {
+   "offset": 0,
+   "yellow": 3,
+   "allRed": 2,
+   "estimated": true,
+   "phases": [
+    {
+     "name": "Hauptstraße",
+     "green": 32,
+     "movements": [
+      "r_w_rampe>rampe_a_w",
+      "r_w_rampe>rampe_r_n",
+      "a_w_rampe>rampe_r_w",
+      "a_w_rampe>rampe_r_n"
+     ]
+    },
+    {
+     "name": "Linksabbieger zur Rampe",
+     "green": 12,
+     "movements": [
+      "r_w_rampe>rampe_r_n",
+      "r_w_rampe>rampe_a_w",
+      "r_n_rampe>rampe_r_w"
+     ]
+    },
+    {
+     "name": "Rampe",
+     "green": 21,
+     "movements": [
+      "r_n_rampe>rampe_r_w",
+      "r_n_rampe>rampe_a_w"
+     ]
+    }
+   ]
+  },
+  "alb": {
+   "offset": 20,
+   "yellow": 3,
+   "allRed": 2,
+   "estimated": true,
+   "phases": [
+    {
+     "name": "Hauptstraße",
+     "green": 48,
+     "movements": [
+      "a_w_alb>alb_a_o",
+      "a_w_alb>alb_alb_n",
+      "a_w_alb>alb_alb_s",
+      "a_o_alb>alb_a_w",
+      "a_o_alb>alb_alb_n",
+      "a_o_alb>alb_alb_s"
+     ]
+    },
+    {
+     "name": "Albstadtweg",
+     "green": 22,
+     "movements": [
+      "alb_n_alb>alb_alb_s",
+      "alb_n_alb>alb_a_w",
+      "alb_n_alb>alb_a_o",
+      "alb_s_alb>alb_alb_n",
+      "alb_s_alb>alb_a_w",
+      "alb_s_alb>alb_a_o"
+     ]
+    }
+   ]
+  }
+ }
+}
