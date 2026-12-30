@@ -83,3 +83,41 @@ export function turnAngle(a, b) {
   while (d <= -Math.PI) d += 2 * Math.PI;
   return d;
 }
+
+/** Rundet die Ecken eines Linienzugs ab (Chaikin). Anfang und Ende bleiben. */
+export function smooth(pts, rounds = 3) {
+  for (let r = 0; r < rounds; r++) {
+    const out = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], mix = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      if (i > 0) out.push(mix(0.25));
+      if (i < pts.length - 2) out.push(mix(0.75));
+    }
+    out.push(pts.at(-1));
+    pts = out;
+  }
+  return clean(pts);
+}
+
+/** Engster Kurvenradius, gemessen über Bögen von etwa 6 m. */
+export function minRadius(pts) {
+  const cum = cumulative(pts), len = cum.at(-1), w = Math.min(6, len / 2);
+  let max = 0;
+  for (let s = 0.5; s + w < len; s += 1) max = Math.max(max, Math.abs(turnAngle(pointAt(pts, cum, s).angle, pointAt(pts, cum, s + w).angle)));
+  return max ? w / max : Infinity;
+}
+
+/** Nächster Punkt auf einem Linienzug: Weglänge s bis dorthin und Abstand d. */
+export function project(p, pts) {
+  let best = { s: 0, d: dist(p, pts[0]) }, len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], dx = pts[i][0] - a[0], dy = pts[i][1] - a[1], l = Math.hypot(dx, dy);
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (l * l || 1)));
+    const d = dist(p, [a[0] + dx * t, a[1] + dy * t]);
+    if (d < best.d) best = { s: len + l * t, d };
+    len += l;
+  }
+  return best;
+}
+
+export const distToLine = (p, pts) => (pts.length ? project(p, pts).d : Infinity);

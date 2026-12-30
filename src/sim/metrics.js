@@ -55,6 +55,14 @@ export class Metrics {
         const q = back(o, lane, offset);
         if (edge === e) lanes[lane.index] = Math.max(lanes[lane.index], q); else shared = Math.max(shared, q);
       }
+      // Liegt die Haltelinie erst hinter der Spur, stehen die Ersten schon auf dem Weg durch die Kreuzung.
+      e.lanes.forEach((lane, i) => {
+        for (const c of lane.conns) if (c.stopAt > 0) for (const o of c.occ) {
+          if (o.v.path !== c || o.s >= c.stopAt || o.v.speed >= QUEUE_SPEED) continue;
+          lanes[i] = Math.max(lanes[i], lane.occ.some((x) => x.v.path === lane && x.v.speed < QUEUE_SPEED && lane.len - x.s < 8) ? lanes[i] + c.stopAt : c.stopAt - o.s + o.v.length);
+          break;
+        }
+      });
       // Fahrzeuge, die nicht mehr ins Netz passen, verlängern den Rückstau über den Rand hinaus.
       const src = e.origin && sim.sources.get(e.origin.fromNode.id);
       const outside = src ? src.queue.filter((v) => v.wait > 3).length : 0;

@@ -48,6 +48,7 @@ Die Daten kommen über die Overpass-API. Ist der Server ausgelastet, hilft ein a
 | `index.html`, `app/` | Oberfläche der Simulation |
 | `viewer/` | Kartenansicht |
 | `data/networks/` | erzeugte Netze |
+| `data/background/` | Hintergrundkarte zum Netz, erzeugt mit `--background datei.json` |
 | `data/scenarios/` | Verkehrsmengen und Ampelprogramme |
 | `docs/netzformat.md` | Beschreibung des Netzformats |
 

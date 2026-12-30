@@ -186,6 +186,16 @@ export function buildNetwork(osm, options = {}) {
   mergeShort(opt.signalDistance, (c) => [c.a, c.b].every((n) => signalAt(n) && !clusterHas(n, isJunction)));
   mergeShort(opt.mergeDistance, () => true);
 
+  /** Ampelstandort n aus Richtung prev: 'junction', 'crossing', 'center' (Ampel mitten auf der Kreuzung) oder null. */
+  const lampAt = (n, wayId, prev) => {
+    const type = signalAt(n);
+    if (type !== 'junction') return type;
+    const facing = tagsOf(n)['traffic_signals:direction'] ?? tagsOf(n).direction;
+    if (!['forward', 'backward'].includes(facing)) return isJunction(n) ? 'center' : 'junction';
+    const ids = wayById.get(wayId).nodes, along = ids.some((x, i) => x === prev && ids[i + 1] === n) || (ids.at(-1) === n && ids.at(-2) === prev);
+    return along === (facing === 'forward') ? 'junction' : null;
+  };
+
   // --- Ketten in innere Wege und äußere Kanten trennen
   const inner = new Map();
   const addInner = (n, item) => { if (!inner.has(n)) inner.set(n, []); inner.get(n).push(item); };
@@ -298,7 +308,7 @@ export function buildNetwork(osm, options = {}) {
       if (type) signals.push({ id: `s${n}`, x: round(xy.get(n)[0]), y: round(xy.get(n)[1]), node: id, type });
     }
     setControl(node, inEdges, outEdges, hasSignal, tagsOf, xy, opt);
-    connections.push(...connectNode({ node, inEdges, outEdges, inner, rules, warn }));
+    connections.push(...connectNode({ node, inEdges, outEdges, inner, rules, warn, xy, wayById, lampAt: hasSignal ? lampAt : null }));
     nodes.push(node);
   }
   for (const r of rules) if (r.unsupported) warn('restriction_ignored', r.unsupported, [`relation/${r.id}`]);

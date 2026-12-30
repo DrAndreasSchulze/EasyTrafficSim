@@ -1,6 +1,6 @@
 // Übersetzt eine Netzdatei (Format "easytrafficsim-network" v1) in das Laufzeitmodell der Simulation.
 // Das ist die einzige Stelle, die das Dateiformat kennt.
-import { clean, cumulative, curve, dist, offsetRight, pointAt, slice, turnAngle } from './geometry.js';
+import { clean, cumulative, curve, dist, distToLine, minRadius, offsetRight, pointAt, project, slice, smooth, turnAngle } from './geometry.js';
 
 export const LANE_WIDTH = 3.25;
 const CONFLICT_DISTANCE = 2.1;
@@ -77,6 +77,8 @@ export function validate(net) {
   for (const c of net.connections ?? []) {
     const f = edges.get(c.from), t = edges.get(c.to);
     if (!f || !t || f.to !== t.from) errors.push(`Verbindung ${c.id}: Kanten passen nicht zusammen.`);
+    else if (c.path && !(Array.isArray(c.path) && c.path.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) errors.push(`Verbindung ${c.id}: Verlauf ungültig.`);
+    else if (c.stop && !(c.stop.length === 2 && c.stop.every(Number.isFinite))) errors.push(`Verbindung ${c.id}: Haltelinie ungültig.`);
     else if (!(c.fromLane >= 0 && c.fromLane < f.lanes && c.toLane >= 0 && c.toLane < t.lanes)) errors.push(`Verbindung ${c.id}: Spur existiert nicht.`);
   }
   return errors;
@@ -103,12 +105,36 @@ function conflictBetween(a, b, limit = CONFLICT_DISTANCE) {
   return outA < 0 ? null : { inA, outA, inB, outB };
 }
 
+const CLASSES = ['service', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'];
+const rank = (e) => CLASSES.indexOf(e.highway?.replace('_link', '')) + e.lanes.length / 10;
+
+/** Lage der Haltelinie ab Beginn der Verbindung. Negativ: sie liegt schon auf der Spur davor. */
+function stopDistance(lane, conn, at) {
+  const on = project(at, conn.pts), before = project(at, lane.pts);
+  const s = before.s < lane.len - 0.05 && before.d <= on.d + 0.01 ? Math.max(before.s - lane.len, 6 - lane.len) : Math.min(on.s, conn.len - 1);
+  return Math.abs(s) < 0.7 ? 0 : s;
+}
+
+/** So weit laufen zwei Verbindungen derselben Spur übereinander. */
+function sharedLength(a, b) {
+  let s = 0;
+  for (; s < Math.min(a.len, b.len); s += 0.5) {
+    const p = pointAt(a.pts, a.cum, s), q = pointAt(b.pts, b.cum, s);
+    if (Math.hypot(p.x - q.x, p.y - q.y) > 1.2) break;
+  }
+  return s;
+}
+
 /** Muss c gegenüber d warten? */
-function yieldsTo(c, d, node) {
+function yieldsTo(c, d, node, signal = node.signal) {
   if (c.fromEdge === d.fromEdge) return false;
   const angle = turnAngle(c.heading, d.heading);
   const opposing = Math.abs(angle) > Math.PI * 0.75;
-  if (node.signal) return opposing && c.turn === 'left' && d.turn !== 'left';
+  if (signal) return opposing && c.turn === 'left' && d.turn !== 'left';
+  if (node.signal) { // vor der Haltelinie oder auf einem Weg ohne Ampel
+    if (c.free !== d.free) return c.free;
+    if (rank(c.fromEdge) !== rank(d.fromEdge)) return rank(c.fromEdge) < rank(d.fromEdge);
+  }
   const minor = (x) => ['yield', 'stop'].includes(x.fromEdge.approach);
   if (minor(c) !== minor(d)) return minor(c);
   if (opposing) return c.turn === 'left' && d.turn !== 'left';
@@ -136,12 +162,49 @@ function findRings(net) {
   return ids;
 }
 
+/** Fahrlinie durch die Kreuzung: vorgegebener Verlauf mit runden Ecken oder ein einfacher Bogen. */
+function connectionLine(path, a, ha, b, hb) {
+  if (!path?.length) return curve(a, ha, b, hb);
+  // Liegt die Spur vor oder nach der Kreuzung seitlich versetzt, wird der Versatz auf 20 m ausgeglichen.
+  const side = (p, q, h) => (p[0] - q[0]) * -Math.sin(h) + (p[1] - q[1]) * Math.cos(h);
+  const shift = (end, h, p, q) => {
+    if (!q || Math.abs(turnAngle(h, Math.atan2(q[1] - p[1], q[0] - p[0]))) > 0.5) return null;
+    const d = side(end, p, h);
+    return Math.abs(d) < 8 ? [-Math.sin(h) * d, Math.cos(h) * d] : null;
+  };
+  const n = path.length, s0 = shift(a, ha, path[0], path[1]), s1 = n > 1 ? shift(b, hb + Math.PI, path[n - 1], path[n - 2]) : null;
+  path = path.map((p) => [0, 1].map((k) => p[k] + (s0 ? s0[k] * Math.max(0, 1 - dist(p, path[0]) / 20) : 0) + (s1 ? s1[k] * Math.max(0, 1 - dist(p, path[n - 1]) / 20) : 0)));
+  // Punkte, die hinter dem Start oder vor dem Ziel liegen würden, weglassen
+  const ahead = (p, q, h) => (p[0] - q[0]) * Math.cos(h) + (p[1] - q[1]) * Math.sin(h);
+  const via = path.filter((p) => dist(p, a) > 3 && dist(p, b) > 3 && !(dist(p, a) < 12 && ahead(p, a, ha) < 0) && !(dist(p, b) < 12 && ahead(p, b, hb) > 0));
+  if (!via.length) return curve(a, ha, b, hb);
+  let line = smooth([a, ...via, b]);
+  // Knickt der Verlauf erst direkt an der Spur ab, die letzten 8 m als Bogen fahren.
+  const len = cumulative(line).at(-1), cut = Math.min(8, len / 3);
+  const end = pointAt(line, cumulative(line), len - 0.1), start = pointAt(line, cumulative(line), 0.1);
+  if (Math.abs(turnAngle(end.angle, hb)) > 0.35) {
+    const p = pointAt(line, cumulative(line), len - cut);
+    line = [...slice(line, 0, len - cut), ...curve([p.x, p.y], p.angle, b, hb).slice(1)];
+  }
+  if (Math.abs(turnAngle(ha, start.angle)) > 0.35) {
+    const cum = cumulative(line), p = pointAt(line, cum, cut);
+    line = [...curve(a, ha, [p.x, p.y], p.angle).slice(0, -1), ...slice(line, cut, cum.at(-1))];
+  }
+  return clean(line);
+}
+
 export function compile(net) {
   const nodes = new Map(net.nodes.map((n) => [n.id, {
     ...n, source: n.boundary, boundary: n.boundary || n.kind === 'end', signal: n.control === 'signal', joint: isJoint(net, n.id), in: [], out: [], conns: [],
   }]));
   const edges = new Map();
   const ringNodes = new Set(findRings(net));
+  // Zusammengefasste Kreuzungen: die Straßen enden an verschiedenen Stellen, Verbindungen haben einen eigenen Verlauf.
+  const merged = new Set();
+  for (const id of new Set((net.connections ?? []).filter((c) => c.path).map((c) => net.edges.find((e) => e.id === c.from).to))) {
+    const ends = net.edges.flatMap((e) => [...(e.to === id ? [e.geometry.at(-1)] : []), ...(e.from === id ? [e.geometry[0]] : [])]);
+    if (ends.some((a) => ends.some((b) => dist(a, b) > 4))) merged.add(id);
+  }
 
   for (const e of net.edges) {
     let g = clean(e.geometry);
@@ -151,6 +214,12 @@ export function compile(net) {
       const n = nodes.get(id);
       if (n.boundary) return 0;
       const half = Math.max(...net.edges.filter((x) => x.from === id || x.to === id).map((x) => x.lanes)) * LANE_WIDTH;
+      if (merged.has(id)) { // nur dort kürzen, wo eine andere Straße am selben Punkt ankommt
+        const others = net.edges.filter((x) => x.id !== e.id && x.id !== e.reverse && ((x.to === id && dist(x.geometry.at(-1), end) < 4) || (x.from === id && dist(x.geometry[0], end) < 4)));
+        const wide = Math.max(0, ...others.map((x) => (x.lanes * LANE_WIDTH) / (x.reverse == null ? 2 : 1)));
+        const crossed = net.connections.some((c) => c.path && ![e.id, e.reverse].includes(c.from) && ![e.id, e.reverse].includes(c.to) && distToLine(end, c.path) < 5 && net.edges.some((x) => x.id === c.from && x.to === id));
+        return others.length || crossed ? Math.min(Math.max(wide + 3, crossed ? 9 : 0), len * 0.55) : 0;
+      }
       const r = n.joint ? 0.5 : (n.radius ?? (ringNodes.has(id) ? 4.5 : half + 5));
       return Math.max(0, Math.min(r - dist(end, [n.x, n.y]), len * (ringNodes.has(id) ? 0.3 : 0.4)));
     };
@@ -180,20 +249,31 @@ export function compile(net) {
   for (const c of [...given, ...auto]) {
     const fe = edges.get(c.from), te = edges.get(c.to), a = fe.lanes[c.fromLane], b = te.lanes[c.toLane];
     const pa = pointAt(a.pts, a.cum, a.len), pb = pointAt(b.pts, b.cum, 0);
-    const pts = curve([pa.x, pa.y], pa.angle, [pb.x, pb.y], pb.angle);
+    const pts = connectionLine(c.path, [pa.x, pa.y], pa.angle, [pb.x, pb.y], pb.angle);
     const sweep = Math.abs(turnAngle(pa.angle, pb.angle));
     const len = cumulative(pts).at(-1);
-    const vmax = Math.min(fe.vmax, te.vmax, sweep > 0.35 ? Math.max(5.5, Math.sqrt(3 * (len / sweep))) : 99);
+    const radius = c.path ? minRadius(pts) : sweep > 0.35 ? len / sweep : Infinity;
+    const vmax = Math.min(fe.vmax, te.vmax, Math.max(5.5, Math.sqrt(3 * radius)));
     const p = makePath(`${a.id}>${b.id}`, pts, vmax);
     if (conns.has(p.id)) continue;
     Object.assign(p, {
       kind: 'conn', from: a, to: b, fromEdge: fe, toEdge: te, node: fe.node, turn: c.turn ?? turnOf(fe, te),
-      heading: pa.angle, movement: movementKey(fe.id, te.id), conflicts: [], approaching: [],
+      heading: pa.angle, guide: c.path ?? null, stop: c.stop ?? null, free: fe.node.signal && c.signal === false, movement: movementKey(fe.id, te.id), conflicts: [], approaching: [],
     });
+    p.stopAt = fe.node.signal && c.stop && !p.free ? stopDistance(a, p, c.stop) : 0;
     conns.set(p.id, p);
     a.conns.push(p);
     fe.nextEdges.add(te);
     fe.node.conns.push(p);
+  }
+
+  for (const p of conns.values()) {
+    // Verbindungen derselben Spur laufen anfangs gemeinsam: so weit gilt normales Hinterherfahren.
+    p.siblings = p.from.conns.filter((q) => q !== p).map((q) => ({ conn: q, share: sharedLength(p, q) }));
+    // Wer an derselben Ampel wie eine wichtigere Straße hält und dasselbe Ziel hat, bekommt deren Signal.
+    const same = p.node.signal && p.stopAt > 0 ? p.node.conns.filter((q) => q.stopAt > 0 && q.toEdge === p.toEdge && dist(q.stop, p.stop) < 1) : [];
+    p.lead = [...same].sort((x, y) => rank(y.fromEdge) - rank(x.fromEdge))[0]?.movement ?? p.movement;
+    if (same.length && rank(p.fromEdge) === Math.max(...same.map((q) => rank(q.fromEdge)))) p.lead = p.movement;
   }
 
   for (const n of nodes.values()) {
@@ -203,15 +283,20 @@ export function compile(net) {
       // Nebeneinander startende Spuren derselben Zufahrt stören sich nur, wenn sie sich wirklich kreuzen oder zusammenlaufen.
       const x = conflictBetween(a, b, a.fromEdge === b.fromEdge ? 1.2 : undefined);
       if (!x) continue;
-      const ab = yieldsTo(a, b, n), ba = yieldsTo(b, a, n);
-      a.conflicts.push({ other: b, in: x.inA, out: x.outA, otherIn: x.inB, otherOut: x.outB, yields: ab, hasPriority: ba });
-      b.conflicts.push({ other: a, in: x.inB, out: x.outB, otherIn: x.inA, otherOut: x.outA, yields: ba, hasPriority: ab });
+      // Liegt die Konfliktfläche hinter der eigenen Haltelinie, wird dort gewartet, sonst am Ende der Spur.
+      const la = a.stopAt > 0 && x.inA > a.stopAt ? a.stopAt : 0, lb = b.stopAt > 0 && x.inB > b.stopAt ? b.stopAt : 0;
+      const signal = n.signal && !a.free && !b.free && (a.stopAt <= 0 || la > 0) && (b.stopAt <= 0 || lb > 0);
+      const ab = yieldsTo(a, b, n, signal), ba = yieldsTo(b, a, n, signal);
+      // Zwei Zufahrten laufen vor derselben Ampel zusammen: ab da normales Hinterherfahren.
+      const merge = la === 0 && lb === 0 && a.stopAt > 0 && b.stopAt > 0 && x.outA - x.inA > 8 && Math.abs(x.outA - x.inA - x.outB + x.inB) < 4;
+      a.conflicts.push({ other: b, merge, in: x.inA, out: x.outA, otherIn: x.inB, otherOut: x.outB, line: la, otherLine: lb, signal, yields: ab, hasPriority: ba });
+      b.conflicts.push({ other: a, merge, in: x.inB, out: x.outB, otherIn: x.inA, otherOut: x.outA, line: lb, otherLine: la, signal, yields: ba, hasPriority: ab });
     }
     for (const c of n.conns) {
-      const first = Math.min(Infinity, ...c.conflicts.filter((k) => k.yields).map((k) => k.in));
-      c.pullAt = n.signal && c.turn === 'left' && first > 5 && first < Infinity ? first : 0;
+      const first = Math.min(Infinity, ...c.conflicts.filter((k) => k.yields && (c.stopAt <= 0 || k.line > 0)).map((k) => k.in));
+      c.pullAt = n.signal && (c.turn === 'left' || c.free) && first > Math.max(5, c.stopAt + 3) && first < Infinity ? first : 0;
     }
-    n.movements = [...new Set(n.conns.map((c) => c.movement))];
+    n.movements = [...new Set(n.conns.filter((c) => !c.free && c.lead === c.movement).map((c) => c.movement))]; // mit eigenem Signal
   }
 
   // Stauraum hinter jeder Verbindung: bis zur nächsten echten Kreuzung, höchstens etwa 100 m.

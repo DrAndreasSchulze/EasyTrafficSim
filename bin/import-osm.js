@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { parseBbox } from '../src/import/region.js';
 import { fetchOsm, OVERPASS_URL } from '../src/import/overpass.js';
 import { buildNetwork } from '../src/import/build-network.js';
+import { buildBackground } from '../src/import/background.js';
 import { validateNetwork } from '../src/import/validate.js';
 
 const HELP = `Aufruf:
@@ -15,6 +16,7 @@ const HELP = `Aufruf:
   --radius 60     Breite des Korridors links und rechts der Straße in Metern
   --name TEXT     Name des Netzes
   --service       auch Zufahrten und Parkplatzwege übernehmen
+  --background F  zusätzlich eine Hintergrundkarte speichern (Gebäude, Gleise, Wege)
   --save-raw F    OSM-Rohdaten zusätzlich speichern
   --raw F         gespeicherte Rohdaten statt des Kartendienstes verwenden
   --overpass URL  anderer Overpass-Server`;
@@ -22,7 +24,7 @@ const HELP = `Aufruf:
 try {
   const { values: v } = parseArgs({ options: {
     street: { type: 'string' }, area: { type: 'string' }, bbox: { type: 'string' }, radius: { type: 'string', default: '60' },
-    name: { type: 'string' }, out: { type: 'string' }, raw: { type: 'string' }, 'save-raw': { type: 'string' },
+    name: { type: 'string' }, out: { type: 'string' }, raw: { type: 'string' }, 'save-raw': { type: 'string' }, background: { type: 'string' },
     service: { type: 'boolean', default: false }, overpass: { type: 'string', default: OVERPASS_URL }, help: { type: 'boolean' },
   } });
   if (v.help || !v.out || !!v.bbox === !!v.street || (v.street && !v.area)) {
@@ -39,6 +41,11 @@ try {
   const errors = validateNetwork(net);
   if (errors.length) throw new Error(`Das Netz ist fehlerhaft:\n  ${errors.join('\n  ')}`);
   await save(v.out, `${JSON.stringify(net, null, 1)}\n`);
+  if (v.background) {
+    const pts = net.edges.flatMap((e) => e.geometry), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const box = { minX: Math.min(...xs) - 80, maxX: Math.max(...xs) + 80, minY: Math.min(...ys) - 80, maxY: Math.max(...ys) + 80 };
+    await save(v.background, `${JSON.stringify(buildBackground(osm, net.meta.origin, box)).replaceAll('{"kind"', '\n{"kind"')}\n`);
+  }
   const est = (k) => net.edges.filter((e) => e.estimated.includes(k)).length;
   console.log(`${net.meta.name}: ${net.nodes.length} Knoten, ${net.edges.length} Kanten, ${net.connections.length} Verbindungen, ${net.nodes.filter((n) => n.control === 'signal').length} Ampelanlagen`);
   console.log(`Geschätzt: Spurzahl bei ${est('lanes')}, Tempolimit bei ${est('speedKmh')} von ${net.edges.length} Kanten. Hinweise: ${net.warnings.length}`);

@@ -14,7 +14,7 @@ function guessVolume(node, edges) {
  */
 export function defaultProgram(node, cycle = 90) {
   const groups = [], yellow = 3, allRed = 2;
-  for (const e of node.in.filter((x) => x.nextEdges.size)) {
+  for (const e of node.in.filter((x) => node.movements.some((m) => m.startsWith(`${x.id}>`)))) {
     const h = e.lanes.find((l) => l.conns.length).conns[0].heading;
     const weight = (e.highway ? VOLUME[e.highway.replace('_link', '')] ?? 40 : 250) / e.lanes.length;
     const g = groups.find((x) => { const a = Math.abs(turnAngle(x.h, h)); return a < Math.PI / 4 || a > Math.PI * 0.75; });
@@ -48,7 +48,9 @@ export function completeScenario(rt, scenario = {}) {
     }
     if (n.signal && n.conns.length) {
       if (s.signals[n.id]) {
-        for (const p of s.signals[n.id].phases) p.movements = p.movements.filter((m) => n.movements.includes(m));
+        const { phases } = s.signals[n.id];
+        const gone = phases.filter((p) => p.movements.length && !(p.movements = p.movements.filter((m) => n.movements.includes(m))).length);
+        if (gone.length < phases.length) s.signals[n.id].phases = phases.filter((p) => !gone.includes(p)); // Phase ohne verbliebene Fahrbeziehung
       } else s.signals[n.id] = defaultProgram(n);
     } else delete s.signals[n.id];
   }

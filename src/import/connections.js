@@ -1,5 +1,8 @@
 // Spurgenaue Abbiegebeziehungen an einem Knoten.
-import { startHeading, endHeading, turnAngle } from './geo.js';
+import { startHeading, endHeading, turnAngle, lineLength } from './geo.js';
+import { directionAttributes } from './tags.js';
+
+const LANE_WIDTH = 3.25;
 
 const THROUGH = 40; // bis zu diesem Winkel gilt eine Bewegung als geradeaus (Grad)
 const UTURN = 160;
@@ -7,11 +10,11 @@ const UTURN_SAME_STREET = 120; // Rückkehr auf dieselbe Straße, z. B. um eine 
 
 const isUturn = (m, edge) => Math.abs(m.angle) >= (edge.name && m.to.name === edge.name ? UTURN_SAME_STREET : UTURN);
 
-export function connectNode({ node, inEdges, outEdges, inner, rules, warn }) {
+export function connectNode({ node, inEdges, outEdges, inner, rules, warn, xy, wayById, lampAt }) {
   const result = [];
   for (const edge of inEdges) {
-    const exits = reachableExits(edge, outEdges, inner, rules);
-    let moves = exits.map((to) => ({ to, angle: turnAngle(endHeading(edge.geometry), startHeading(to.geometry)) }));
+    const exits = reachableExits(edge, outEdges, inner, rules, xy);
+    let moves = [...exits].map(([to, links]) => ({ to, links, angle: turnAngle(endHeading(edge.geometry), startHeading(to.geometry)) }));
     const forward = moves.filter((m) => !isUturn(m, edge));
     if (forward.length) moves = forward; // Wenden nur, wenn es der einzige Ausweg ist
     if (!moves.length) {
@@ -21,31 +24,103 @@ export function connectNode({ node, inEdges, outEdges, inner, rules, warn }) {
     classify(moves, edge);
     moves.sort((a, b) => a.angle - b.angle); // rechts zuerst
     for (const c of assignLanes(edge, moves, node, warn)) {
-      result.push({ id: `${edge.id}.${c.fromLane}>${c.to.id}.${c.toLane}`, from: edge.id, fromLane: c.fromLane, to: c.to.id, toLane: c.toLane, turn: c.turn, estimated: c.estimated ? ['fromLane'] : [] });
+      result.push({ id: `${edge.id}.${c.fromLane}>${c.to.id}.${c.toLane}`, from: edge.id, fromLane: c.fromLane, to: c.to.id, toLane: c.toLane, turn: c.turn,
+        ...pathThrough(moves.find((m) => m.to === c.to)?.links, edge.lanes, c.to.lanes, c, xy, wayById),
+        ...(lampAt ? stopFor(edge, moves.find((m) => m.to === c.to)?.links ?? [], xy, lampAt) : {}), estimated: c.estimated ? ['fromLane'] : [] });
     }
   }
   return result;
 }
 
-/** Ausfahrten, die auf den inneren Wegen der Kreuzung legal erreichbar sind. */
-function reachableExits(edge, outEdges, inner, rules) {
-  const found = new Set();
+/** Ausfahrten, die auf den inneren Wegen der Kreuzung legal erreichbar sind, je mit dem kürzesten Weg dorthin. */
+function reachableExits(edge, outEdges, inner, rules, xy) {
+  const found = new Map(), best = new Map();
   let budget = 5000;
   // steps: [{way, node}] = "auf way bis node gefahren"
-  const visit = (raw, steps, seen) => {
+  const visit = (raw, steps, seen, links, length) => {
     if (budget-- <= 0) return;
     for (const out of outEdges) {
-      if (out.raw.from !== raw || out.id === edge.reverse || found.has(out)) continue;
-      if (allowed([...steps, { way: out.raw.wayOut, node: null }], rules)) found.add(out);
+      if (out.raw.from !== raw || out.id === edge.reverse || length >= (best.get(out) ?? Infinity)) continue;
+      if (allowed([...steps, { way: out.raw.wayOut, node: null }], rules)) { found.set(out, links); best.set(out, length); }
     }
     for (const link of inner.get(raw) ?? []) {
       if (seen.has(link.to)) continue;
       const next = [...steps, ...link.steps.map((way, i) => ({ way, node: link.nodes[i + 1] }))];
-      if (allowed(next, rules)) visit(link.to, next, new Set([...seen, link.to]));
+      if (allowed(next, rules)) visit(link.to, next, new Set([...seen, link.to]), [...links, link], length + lineLength(link.nodes.map((n) => xy.get(n))));
     }
   };
-  visit(edge.raw.to, [{ way: edge.raw.wayIn, node: edge.raw.to }], new Set([edge.raw.to]));
-  return [...found];
+  visit(edge.raw.to, [{ way: edge.raw.wayIn, node: edge.raw.to }], new Set([edge.raw.to]), [], 0);
+  return found;
+}
+
+const CROSSING_GAP = 3; // Haltelinie vor einer Fußgängerfurt (m)
+const CROSSING_REACH = 25; // eine Furt weiter hinten gehört zur Ausfahrt
+
+/**
+ * Wo hält diese Fahrbeziehung? Maßgeblich ist der erste Ampelstandort auf ihrem Weg.
+ * stop fehlt: am Ende der Spur. signal: false: auf diesem Weg steht keine Ampel, zum Beispiel an freien Abbiegern.
+ */
+function stopFor(edge, links, xy, lampAt) {
+  const before = edge.geometry, route = [{ n: edge.raw.to, way: edge.raw.wayIn, prev: edge.raw.nodes.at(-2) }];
+  for (const link of links) link.steps.forEach((way, i) => route.push({ n: link.nodes[i + 1], way, prev: link.nodes[i] }));
+  const pts = [...before, ...route.slice(1).map((r) => xy.get(r.n))];
+  let dist = 0;
+  for (const [i, r] of route.entries()) {
+    const j = before.length - 1 + i;
+    if (i) dist += lineLength([pts[j - 1], pts[j]]);
+    const type = lampAt(r.n, r.way, r.prev);
+    if (type === 'center') return {};
+    if (type === 'junction') return { stop: pts[j].map(round) };
+    if (type === 'crossing' && dist < CROSSING_REACH) return { stop: back(pts.slice(0, j + 1), CROSSING_GAP) };
+  }
+  return { signal: false };
+}
+const round = (x) => Math.round(x * 100) / 100;
+
+/** Punkt d Meter vor dem Ende eines Linienzugs. */
+function back(pts, d) {
+  for (let i = pts.length - 1; i > 0; i--) {
+    const l = lineLength([pts[i - 1], pts[i]]);
+    if (l >= d) return pts[i].map((x, k) => round(x + ((pts[i - 1][k] - x) * d) / l));
+    d -= l;
+  }
+  return pts[0].map(round);
+}
+
+/** Verlauf einer Spur auf den OSM-Wegen innerhalb einer zusammengefassten Kreuzung. */
+function pathThrough(links, fromLanes, toLanes, c, xy, wayById) {
+  if (!links?.length) return {};
+  const pts = [xy.get(links[0].nodes[0])], offsets = [];
+  let turned = false, before = null; // nach dem Abbiegen zählt die Zielspur
+  for (const link of links) link.steps.forEach((id, i) => {
+    const way = wayById.get(id), a = link.nodes[i], b = link.nodes[i + 1];
+    const at = way.nodes.findIndex((n, j) => (n === a && way.nodes[j + 1] === b) || (n === b && way.nodes[j + 1] === a));
+    const dir = way.nodes[at] === a ? 'forward' : 'backward';
+    const n = directionAttributes(way.tags, dir)?.lanes ?? 1;
+    const twoWay = !!directionAttributes(way.tags, dir === 'forward' ? 'backward' : 'forward');
+    const p = xy.get(a), q = xy.get(b), h = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    if (before !== null && Math.abs(Math.sin(h - before)) > 0.4) turned = true;
+    before = h;
+    // Rechtsabbieger und Geradeausfahrer zählen von rechts, Linksabbieger von links.
+    const lane = turned && n === toLanes ? c.toLane : c.turn === 'left' || c.turn === 'uturn' ? n - 1 - Math.min(n - 1, fromLanes - 1 - c.fromLane) : Math.min(n - 1, c.fromLane);
+    offsets.push(((twoWay ? n : n / 2) - lane - 0.5) * LANE_WIDTH);
+    pts.push(xy.get(b));
+  });
+  const unit = (i) => { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) || 1; return [(pts[i + 1][0] - pts[i][0]) / l, (pts[i + 1][1] - pts[i][1]) / l]; };
+  const last = offsets.length - 1;
+  return { path: pts.map((p, i) => {
+    const u = unit(Math.max(0, i - 1)), v = unit(Math.min(last, i));
+    const o1 = offsets[Math.max(0, i - 1)], o2 = offsets[Math.min(last, i)], cross = u[0] * v[1] - u[1] * v[0];
+    let d;
+    // An Ecken der Schnittpunkt beider Fahrspuren, sonst das Mittel der Versätze
+    if (Math.abs(cross) > 0.4) d = [(o1 * v[0] - o2 * u[0]) / -cross, (o1 * v[1] - o2 * u[1]) / -cross];
+    else {
+      const l = Math.hypot(u[0] + v[0], u[1] + v[1]) || 1, off = (o1 + o2) / 2;
+      d = [((u[1] + v[1]) / l) * off, (-(u[0] + v[0]) / l) * off];
+    }
+    const cap = Math.min(1, 10 / (Math.hypot(...d) || 1));
+    return [p[0] + d[0] * cap, p[1] + d[1] * cap].map((x) => Math.round(x * 100) / 100);
+  }) };
 }
 
 function allowed(steps, rules) {
