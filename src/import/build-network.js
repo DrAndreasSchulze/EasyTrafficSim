@@ -298,7 +298,7 @@ export function buildNetwork(osm, options = {}) {
       if (type) signals.push({ id: `s${n}`, x: round(xy.get(n)[0]), y: round(xy.get(n)[1]), node: id, type });
     }
     setControl(node, inEdges, outEdges, hasSignal, tagsOf, xy, opt);
-    connections.push(...connectNode({ node, inEdges, outEdges, inner, rules, warn }));
+    connections.push(...connectNode({ node, inEdges, outEdges, inner, rules, warn, xy, wayById }));
     nodes.push(node);
   }
   for (const r of rules) if (r.unsupported) warn('restriction_ignored', r.unsupported, [`relation/${r.id}`]);

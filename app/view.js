@@ -6,17 +6,21 @@ const SIGNAL = { green: '#2fbf71', yellow: '#f2b400', redyellow: '#f28a00', red:
 const ARROW = { through: [[0, 1]], left: [[-1, 0.35]], right: [[1, 0.35]], uturn: [[-0.8, -0.4]] };
 
 export class View {
-  constructor(canvas, onPick) {
+  /** onPick(Element), onHandle(Griff, [x, y] oder null beim Antippen) */
+  constructor(canvas, onPick, onHandle) {
+    this.shape = null; // { line, handles } beim Bearbeiten des Verlaufs
+    this.background = null; this.mode = 'map';
+    let drag = null;
     this.canvas = canvas; this.g = canvas.getContext('2d'); this.onPick = onPick;
     this.scale = 1; this.cx = 0; this.cy = 0;
     const ptrs = new Map();
     let moved = 0;
     const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pos(e)); if (ptrs.size === 1) moved = 0; });
+    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pos(e)); if (ptrs.size === 1) { moved = 0; drag = this.handleAt(...pos(e)); } else drag = this.drag = null; });
     canvas.addEventListener('pointermove', (e) => {
       const old = ptrs.get(e.pointerId); if (!old) return;
       const p = pos(e);
-      if (ptrs.size === 1) this.pan(p[0] - old[0], p[1] - old[1]);
+      if (drag) { if (moved > 4) this.drag = { ...drag, at: this.world(...p) }; } else if (ptrs.size === 1) this.pan(p[0] - old[0], p[1] - old[1]);
       else {
         const o = [...ptrs].find(([id]) => id !== e.pointerId)[1];
         this.zoom(Math.hypot(p[0] - o[0], p[1] - o[1]) / Math.max(1, Math.hypot(old[0] - o[0], old[1] - o[1])), ...o);
@@ -24,7 +28,15 @@ export class View {
       moved += Math.hypot(p[0] - old[0], p[1] - old[1]);
       ptrs.set(e.pointerId, p);
     });
-    const up = (e) => { if (ptrs.delete(e.pointerId) && e.type === 'pointerup' && moved < 6) this.onPick(this.pick(...pos(e))); };
+    const up = (e) => {
+      if (drag && ptrs.has(e.pointerId)) {
+        const h = drag, at = this.drag?.at ?? null;
+        drag = this.drag = null; ptrs.delete(e.pointerId);
+        if (e.type === 'pointerup') onHandle(h, at);
+        return;
+      }
+      if (ptrs.delete(e.pointerId) && e.type === 'pointerup' && moved < 6) this.onPick(this.pick(...pos(e)));
+    };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-e.deltaY * 0.0015), ...pos(e)); }, { passive: false });
     new ResizeObserver(() => { const first = !this.w; this.resize(); if (first && this.rt) this.fit(); }).observe(canvas);
@@ -50,6 +62,14 @@ export class View {
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     this.cx = (x0 + x1) / 2; this.cy = (y0 + y1) / 2;
     this.scale = Math.min((this.w - 40) / Math.max(20, x1 - x0), (this.h - 90) / Math.max(20, y1 - y0));
+  }
+  handleAt(px, py) {
+    let best = null, bd = 16;
+    for (const h of this.shape?.handles ?? []) {
+      const d = Math.hypot(this.w / 2 + (h.p[0] - this.cx) * this.scale - px, this.h / 2 - (h.p[1] - this.cy) * this.scale - py) + (h.add ? 5 : 0);
+      if (d < bd) { best = h; bd = d; }
+    }
+    return best;
   }
   pick(px, py) {
     const [x, y] = this.world(px, py), tol = 12 / this.scale;
@@ -79,9 +99,18 @@ export class View {
       g.lineWidth = w; g.strokeStyle = color; g.setLineDash(dash); g.stroke(); g.setLineDash([]);
     };
     g.lineJoin = 'round'; g.lineCap = 'round';
+    if (this.background && this.mode !== 'off') this.map(line);
     const all = [...sim.paths()];
-    for (const p of all) line(p.pts, LANE_WIDTH + 1.6, '#f7f8f6');
-    for (const p of all) line(p.pts, LANE_WIDTH + 0.3, '#4c5257');
+    const faint = this.shape || this.mode === 'overlay';
+    if (faint) g.globalAlpha = this.shape ? 0.35 : 0.45;
+    if (faint) { // in einem Zug, damit sich Überlappungen nicht aufaddieren
+      const road = new Path2D();
+      for (const p of all) p.pts.forEach((q, i) => (i ? road.lineTo(q[0], q[1]) : road.moveTo(q[0], q[1])));
+      g.lineWidth = LANE_WIDTH + 0.3; g.strokeStyle = '#4c5257'; g.stroke(road);
+    } else {
+      for (const p of all) line(p.pts, LANE_WIDTH + 1.6, '#f7f8f6');
+      for (const p of all) line(p.pts, LANE_WIDTH + 0.3, '#4c5257');
+    }
     g.lineCap = 'butt';
     if (sel?.type === 'edge') for (const l of rt.edges.get(sel.id)?.lanes ?? []) line(l.pts, LANE_WIDTH - 0.3, '#14508f');
     for (const e of rt.edges.values()) {
@@ -106,10 +135,51 @@ export class View {
         }
       }
     }
-    if (sel?.type === 'node') for (const c of rt.nodes.get(sel.id)?.conns ?? []) line(c.pts, Math.max(0.35, 1.5 / k), c.node.signal ? SIGNAL[sim.signal(c)] : ['yield', 'stop'].includes(c.fromEdge.approach) ? '#f2b400' : '#fff');
-    if (sel?.type === 'edge') for (const l of rt.edges.get(sel.id)?.lanes ?? []) for (const c of l.conns) line(c.pts, Math.max(0.35, 1.5 / k), '#7fc0ff');
+    g.globalAlpha = 1;
+    if (sel?.type === 'node' && !this.shape) for (const c of rt.nodes.get(sel.id)?.conns ?? []) line(c.pts, Math.max(0.35, 1.5 / k), c.node.signal ? SIGNAL[sim.signal(c)] : ['yield', 'stop'].includes(c.fromEdge.approach) ? '#f2b400' : '#fff');
+    if (sel?.type === 'edge' && !this.shape) for (const l of rt.edges.get(sel.id)?.lanes ?? []) for (const c of l.conns) line(c.pts, Math.max(0.35, 1.5 / k), '#7fc0ff');
+    g.globalAlpha = this.shape ? 0.4 : 1;
     for (const v of sim.vehicles) this.vehicle(v);
-    this.labels(rt, sel);
+    g.globalAlpha = 1;
+    if (this.shape) this.handles(line); else this.labels(rt, sel);
+  }
+
+  /** Hintergrundkarte aus OpenStreetMap-Daten. Flächen einmal je Art zusammengefasst, damit das Zeichnen schnell bleibt. */
+  map(line) {
+    const { g } = this, bg = this.background;
+    if (!bg.layers) {
+      const add = (path, pts) => pts.forEach((p, i) => (i ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1])));
+      bg.layers = { green: new Path2D(), water: new Path2D(), building: new Path2D(), rail: new Path2D(), path: new Path2D() };
+      bg.roads = new Map();
+      for (const it of bg.items) {
+        if (it.kind === 'road') { if (!bg.roads.has(it.width)) bg.roads.set(it.width, new Path2D()); add(bg.roads.get(it.width), it.pts); }
+        else { add(bg.layers[it.kind], it.pts); if (['green', 'water', 'building'].includes(it.kind)) bg.layers[it.kind].closePath(); }
+      }
+    }
+    const L = bg.layers, stroke = (p, w, c, dash = []) => { g.lineWidth = w; g.strokeStyle = c; g.setLineDash(dash); g.stroke(p); g.setLineDash([]); };
+    g.fillStyle = '#c9dfb9'; g.fill(L.green); g.fillStyle = '#a9cfe2'; g.fill(L.water);
+    for (const [w, p] of bg.roads) stroke(p, w + 0.8, '#b3bab4');
+    for (const [w, p] of bg.roads) stroke(p, w, '#fff');
+    if (this.scale > 0.8) stroke(L.path, 0.9, '#c98f7d', [2, 1.2]);
+    g.fillStyle = '#d3c8bf'; g.fill(L.building); stroke(L.building, 0.3, '#b3a497');
+    stroke(L.rail, 1.7, '#767c80'); stroke(L.rail, 1, '#f1f2f0', [4, 4]);
+  }
+
+  /** Griffe für den Verlauf: volle Punkte verschieben, kleine Punkte fügen einen neuen Punkt ein. */
+  handles(line) {
+    const { g, shape: s, drag } = this, k = this.scale;
+    line(s.line, Math.max(0.5, 3 / k), '#14508f');
+    if (drag) {
+      const pts = s.points.slice();
+      pts.splice(drag.index, drag.add ? 0 : 1, drag.at);
+      line(pts, Math.max(0.4, 2 / k), '#d9480f', [6 / k, 4 / k]);
+    }
+    for (const h of s.handles) {
+      const on = drag && drag.index === h.index && !!drag.add === !!h.add, p = on ? drag.at : h.p;
+      g.beginPath(); g.arc(p[0], p[1], (h.add && !on ? 5 : 8) / k, 0, 7);
+      g.fillStyle = on || s.selected === h.index && !h.add ? '#d9480f' : h.add ? '#ffffffd0' : '#fff'; g.fill();
+      g.lineWidth = 2.5 / k; g.strokeStyle = '#14508f'; g.stroke();
+    }
   }
 
   arrows(lane) {

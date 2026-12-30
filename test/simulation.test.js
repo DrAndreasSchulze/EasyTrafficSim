@@ -166,3 +166,58 @@ test('alle Spuren einer Zufahrt sperren bricht nichts', () => {
   assert.equal(sim.rt.edges.get('w_k').nextEdges.size, 0);
   assert.equal(runChecked(sim, 600), 0);
 });
+
+const real = () => ({ net: JSON.parse(readFileSync(new URL('../data/networks/moehringer-landstrasse.json', import.meta.url))), scenario: JSON.parse(readFileSync(new URL('../data/scenarios/moehringer-landstrasse.json', import.meta.url))) });
+
+test('Fahrwege an der Höhenrandstraße folgen den beiden Ästen aus OpenStreetMap', () => {
+  const conns = [...compile(real().net).conns.values()].filter((c) => c.fromEdge.id === 'e2301396339_551565' && c.toEdge.name !== 'Spitalackerweg');
+  const near = (c, x, y) => Math.min(...c.pts.map((p) => Math.hypot(p[0] - x, p[1] - y)));
+  const left = conns.filter((c) => c.turn === 'left'), right = conns.filter((c) => c.turn !== 'left');
+  assert.ok(left.length && right.length);
+  for (const c of left) assert.ok(near(c, -199, 54) < 4, c.id);
+  for (const c of right) assert.ok(near(c, -185, 52) < 4, c.id);
+});
+
+test('Hintergrundkarte liegt auf demselben Ursprung wie das Netz', () => {
+  const bg = JSON.parse(readFileSync(new URL('../data/background/moehringer-landstrasse.json', import.meta.url)));
+  assert.deepEqual(bg.origin, real().net.meta.origin);
+  assert.match(bg.attribution, /OpenStreetMap/);
+  assert.ok(bg.items.some((i) => i.kind === 'building') && bg.items.some((i) => i.kind === 'rail'));
+});
+
+test('Straßenpunkte: Gegenrichtung und Nachbarn gehen beim Verschieben mit', () => {
+  const { net, scenario } = real();
+  const e = net.edges.find((x) => x.reverse && net.edges.some((y) => y.from === x.to && y.id !== x.reverse && Math.hypot(y.geometry[0][0] - x.geometry.at(-1)[0], y.geometry[0][1] - x.geometry.at(-1)[1]) < 0.05));
+  const r = net.edges.find((x) => x.id === e.reverse), n = e.geometry.length;
+  const mirrored = () => assert.deepEqual([...r.geometry].reverse(), e.geometry);
+  mirrored();
+  edit.addRoadPoint(net, e.id, 0, [1, 2]); mirrored(); assert.equal(e.geometry.length, n + 1);
+  edit.moveRoadPoint(net, e.id, 1, [3, 4]); mirrored(); assert.deepEqual(e.geometry[1], [3, 4]);
+  edit.removeRoadPoint(net, e.id, 1); mirrored(); assert.equal(e.geometry.length, n);
+  const next = net.edges.find((y) => y.from === e.to && y.id !== r.id && Math.hypot(y.geometry[0][0] - e.geometry.at(-1)[0], y.geometry[0][1] - e.geometry.at(-1)[1]) < 0.05);
+  const to = e.geometry.at(-1).map((x) => x + 2);
+  edit.moveRoadPoint(net, e.id, n - 1, to); mirrored();
+  assert.ok(Math.hypot(next.geometry[0][0] - to[0], next.geometry[0][1] - to[1]) < 0.02);
+  assert.deepEqual(validate(net), []);
+  new Simulation(net, scenario).run(30);
+});
+
+test('Kreuzungswege: verschieben, zurücksetzen und bei Spuränderung behalten', () => {
+  const { net, scenario } = real(), id = 'e2301396339_551565';
+  const sim = new Simulation(net, scenario); sim.run(60);
+  const conn = [...sim.rt.conns.values()].find((c) => c.fromEdge.id === id && c.turn === 'left');
+  edit.setPath(net, conn.id, [[-205, 50]]); sim.load(net, sim.scenario); sim.run(10);
+  assert.ok(Math.min(...sim.rt.conns.get(conn.id).pts.map((p) => Math.hypot(p[0] + 205, p[1] - 50))) < 4);
+  edit.setLanes(net, id, 2);
+  assert.ok(net.connections.filter((c) => c.from === id && c.to === conn.toEdge.id).every((c) => c.path.length));
+  const first = compile(net).edges.get(id).lanes[0].conns[0];
+  edit.setPath(net, first.id, []); assert.ok(compile(net).conns.get(first.id));
+});
+
+test('gespeicherte Netze ohne Kreuzungswege werden ergänzt, bearbeitete bleiben', () => {
+  const { net } = real(), old = structuredClone(net);
+  for (const c of old.connections) delete c.path;
+  assert.equal(edit.adoptPaths(old, net), true);
+  assert.deepEqual(old.connections.map((c) => c.path), net.connections.map((c) => c.path));
+  assert.equal(edit.adoptPaths(old, net), false);
+});

@@ -6,6 +6,16 @@
 
 Der Preis: Der Kern ist nicht an echten Messungen kalibriert. Vor belastbaren Aussagen sollte ein Vergleich mit SUMO oder mit Zählungen stehen. Netz und Szenario liegen dafür als offenes JSON vor.
 
+## Karte und Verlauf
+
+Unter dem Netz liegt eine Hintergrundkarte aus denselben OpenStreetMap-Daten (`data/background/`): Gebäude, Gleise, Wege, Grünflächen und Straßen mit der dort eingetragenen Spurzahl. Die Auswahl „Karte“ schaltet sie aus oder lässt die Fahrbahnen durchscheinen, um beide zu vergleichen.
+
+- **Straße:** Straße anklicken, „Straßenverlauf bearbeiten“, Punkte ziehen. Gegenrichtung und angrenzende Straßen am selben Punkt gehen mit.
+- **Kreuzung:** Kreuzung anklicken, unter „Fahrwege durch die Kreuzung“ einen Weg wählen und ziehen. „Einfacher Bogen“ verwirft alle Punkte.
+- Kleine Punkte setzen beim Ziehen einen neuen. Entf oder „Punkt entfernen“ löscht den gewählten.
+
+Die Änderungen stehen in der gespeicherten Datei und gehen mit „Rückgängig“ zurück. Die Hintergrundkarte zeigt, was in OpenStreetMap steht, nicht unbedingt die Wirklichkeit.
+
 ## Modell
 
 - Zeitschritt 0,2 s, jedes Fahrzeug einzeln. Abstandhalten nach dem Intelligent Driver Model.

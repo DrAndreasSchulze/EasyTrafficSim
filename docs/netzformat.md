@@ -44,11 +44,13 @@ Eine Kante je Fahrtrichtung.
 | `reverse` | ID der Gegenrichtung oder `null` |
 | `osmWays`, `estimated` | Herkunft und geschätzte Felder |
 
-`geometry` ist bei Straßen mit Gegenrichtung die gemeinsame Mittellinie, sonst die Mitte der Fahrbahn. An zusammengefassten Kreuzungen endet sie an der Einfahrt oder Haltelinie, **nicht** im Knotenmittelpunkt. Den Weg durch die Kreuzung überbrückt die Verbindung.
+`geometry` ist bei Straßen mit Gegenrichtung die gemeinsame Mittellinie, sonst die Mitte der Fahrbahn. An zusammengefassten Kreuzungen endet sie an der Einfahrt oder Haltelinie, **nicht** im Knotenmittelpunkt. Den Weg durch die Kreuzung beschreibt `path` der Verbindung.
 
 ## `connections`
 
 Erlaubte Fahrbeziehung von einer Spur zu einer Spur: `id`, `from`, `fromLane`, `to`, `toLane`, `turn` (`through`, `left`, `right`, `uturn`), `estimated`. Steht `fromLane` in `estimated`, fehlten Pfeile. `toLane` steht nie in OSM und ist immer abgeleitet. Wenden wird nur aufgenommen, wenn es keinen anderen Ausweg gibt.
+
+`path` ist nur an zusammengefassten Kreuzungen gesetzt: der Verlauf der Spur auf den OSM-Wegen zwischen Haltelinie und Ausfahrt als Liste von Punkten `[x, y]` in Metern. Ecken rundet die Simulation ab. Fehlt `path` oder ist die Liste leer, verbindet ein einfacher Bogen die beiden Spuren.
 
 ## `signals`
 

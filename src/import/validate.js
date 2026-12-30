@@ -23,6 +23,7 @@ export function validateNetwork(net) {
     seen.add(c.id);
     if (!a || !b) { errors.push(`${c.id}: Kante fehlt`); continue; }
     if (a.to !== b.from) errors.push(`${c.id}: Kanten treffen sich nicht`);
+    if (c.path && !c.path.flat().every(Number.isFinite)) errors.push(`${c.id}: Verlauf ungültig`);
     if (!(c.fromLane in a.laneAccess) || !(c.toLane in b.laneAccess)) errors.push(`${c.id}: Spur gibt es nicht`);
   }
   for (const s of net.signals) if (nodes.get(s.node)?.control !== 'signal') errors.push(`${s.id}: Knoten ist nicht als Ampel geführt`);

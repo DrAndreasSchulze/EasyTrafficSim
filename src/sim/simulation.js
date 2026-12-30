@@ -263,7 +263,7 @@ export class Simulation {
         if (off <= 0 && !(k.yields && c.pullAt) && (toIn > dIn + 1 || (toIn === dIn + 1 && u.id > v.id))) continue;
       }
       const leaves = timeTo(k.otherOut + u.length - o.s, u.speed, d.vmax, u.accel * 0.7);
-      if (u.speed < 1 || leaves > tIn - 0.4) return true;
+      if (u.speed < 1 || leaves > tIn - 0.4 || this.tailStays(u, d, o.s, k.otherOut)) return true;
     }
     if (off <= 0 && !(k.yields && c.pullAt && off + c.pullAt > 0.3)) return false; // drin heißt: nicht mehr warten, sondern räumen
     const sameEdge = c.fromEdge === d.fromEdge;
@@ -283,6 +283,20 @@ export class Simulation {
         if (!c.node.signal && c.fromEdge.approach !== 'yield' && c.fromEdge.approach !== 'stop' && u.speed < 0.5 && v.stuck > 3 && v.stuck > u.stuck) continue;
         return true;
       }
+    }
+    return false;
+  }
+
+  /** Bleibt u hinter langsamen Fahrzeugen so stehen, dass sein Heck die Konfliktfläche von d nicht freigibt? */
+  tailStays(u, d, s, out) {
+    let pos = d.len;
+    for (const lane of d.storage) {
+      for (const o of lane.occ) {
+        const tail = pos + o.s - o.v.length;
+        if (o.v !== u && tail > s && o.v.speed < 6) return tail - P.gap - u.length < out + 1;
+      }
+      pos += lane.len;
+      if (pos > out + u.length + 40) break;
     }
     return false;
   }

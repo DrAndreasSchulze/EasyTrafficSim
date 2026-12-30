@@ -15,6 +15,7 @@ const KEY = 'easytrafficsim-v1', EXAMPLE = 'moehringer-landstrasse.json';
 
 let sim, view, net, scenario;
 let sel = null, tab = 'edit', playing = true, runs = [], running = null;
+let shape = null; // Verlauf bearbeiten: { type: 'road' | 'path', id, selected }
 const undo = [], history = new Map(), marks = [];
 
 const load = async (p) => (await fetch(new URL(p, import.meta.url))).json();
@@ -33,7 +34,7 @@ function open(p) {
   net = structuredClone(p.network);
   sim = new Simulation(net, p.scenario);
   scenario = sim.scenario;
-  view.rt = sim.rt;
+  view.rt = sim.rt; shape = null; background();
   history.clear(); marks.length = 0; runs = [];
   sel = null; view.fit();
   const m = net.meta ?? {};
@@ -41,6 +42,64 @@ function open(p) {
   sim.run(120); sim.resetMetrics();
   panel();
 }
+
+/** Hintergrundkarte laden, wenn es zu diesem Ausschnitt eine gibt. */
+let maps = null;
+async function background() {
+  const o = net.meta?.origin, fits = (m) => o && m?.origin.lat === o.lat && m.origin.lon === o.lon;
+  view.background = null; $('mapmode').parentElement.hidden = true;
+  try { maps ??= load(`../data/background/${EXAMPLE}`); const m = await maps; if (!fits(m)) return; view.background = m; $('mapmode').parentElement.hidden = false; } catch { maps = null; /* ohne Hintergrund weiter */ }
+}
+
+/** Griffe zum gerade bearbeiteten Verlauf neu bilden. */
+function updateShape() {
+  view.shape = null;
+  if (!shape) return;
+  let points, line, fixed = false;
+  if (shape.type === 'road') {
+    const e = net.edges.find((x) => x.id === shape.id);
+    if (!e) { shape = null; return; }
+    points = line = e.geometry;
+  } else {
+    const c = sim.rt.conns.get(shape.id);
+    if (!c) { shape = null; return; }
+    points = [c.pts[0], ...(c.guide ?? []), c.pts.at(-1)]; line = c.pts; fixed = true; // Anfang und Ende gehören zur Straße
+  }
+  const handles = points.map((p, index) => ({ p, index })).filter((h) => !fixed || (h.index > 0 && h.index < points.length - 1));
+  points.slice(1).forEach((p, i) => { const q = points[i]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 3) handles.push({ p: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], index: i + 1, add: true }); });
+  if (!handles.some((h) => !h.add && h.index === shape.selected)) shape.selected = null;
+  view.shape = { points, line, handles, selected: shape.selected };
+}
+
+/** Griff losgelassen: verschieben, neuen Punkt setzen oder (ohne Bewegung) Punkt auswählen. */
+function dropHandle(h, at) {
+  if (!shape) return;
+  if (!at) { shape.selected = h.add || shape.selected === h.index ? null : h.index; panel(); return; }
+  const s = shape;
+  change('Verlauf', () => {
+    if (s.type === 'road') { if (h.add) edit.addRoadPoint(net, s.id, h.index - 1, at); else edit.moveRoadPoint(net, s.id, h.index, at); }
+    else { const path = view.shape.points.slice(1, -1); path.splice(h.index - 1, h.add ? 0 : 1, at); edit.setPath(net, s.id, path); }
+    s.selected = h.index;
+  }, { network: true });
+}
+function removePoint() {
+  const s = shape, i = s?.selected;
+  if (i == null || !canRemove()) return;
+  change('Punkt entfernt', () => {
+    if (s.type === 'road') edit.removeRoadPoint(net, s.id, i);
+    else edit.setPath(net, s.id, view.shape.points.slice(1, -1).filter((_, j) => j !== i - 1));
+    s.selected = null;
+  }, { network: true });
+}
+const canRemove = () => shape?.selected != null && (shape.type === 'path' || (shape.selected > 0 && shape.selected < view.shape.points.length - 1));
+
+function shapePanel() {
+  const road = shape.type === 'road', c = !road && sim.rt.conns.get(shape.id);
+  return `<h2 style="margin-top:14px">Verlauf bearbeiten</h2><p>${esc(road ? approachName(sim.rt.edges.get(shape.id)) : connName(c))}</p>
+  <p class="soft">Große Punkte ziehen verschiebt den Verlauf. Ein kleiner Punkt setzt beim Ziehen einen neuen. ${road ? 'Gegenrichtung und angrenzende Straßen gehen mit.' : 'Ohne Punkte fährt der Verkehr einen einfachen Bogen.'}</p>
+  <div class="group"><button id="shapeDone" class="main">Fertig</button><button id="removePoint"${canRemove() ? '' : ' disabled'}>Punkt entfernen</button>${road ? '' : `<button id="clearPath"${c.guide?.length ? '' : ' disabled'}>Einfacher Bogen</button>`}</div>`;
+}
+const connName = (c) => `${movementName(c.movement)}${c.fromEdge.lanes.length > 1 ? `, Spur ${c.from.index + 1} von rechts` : ''}`;
 
 /** Jede Änderung läuft hier durch: merken, anwenden, Messung neu beginnen. */
 function change(label, fn, { network = false, redraw = true, merge = null } = {}) {
@@ -65,7 +124,7 @@ function comesFrom(e) {
   return DIRS[Math.round((((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 4)) % 8];
 }
 const approachName = (e) => `${e.name || 'Straße'} von ${comesFrom(e)}`;
-const movementName = (m) => { const [a, b] = m.split('>').map((x) => sim.rt.edges.get(x)); return `${TURN[edit.turnBetween(a, b)]} ${a.name || 'Straße'} von ${comesFrom(a)}, ${TURNWORD[edit.turnBetween(a, b)]}`; };
+const movementName = (m) => { const [a, b] = m.split('>').map((x) => sim.rt.edges.get(x)); return `${TURN[edit.turnBetween(a, b)]} ${a.name || 'Straße'} von ${comesFrom(a)}, ${TURNWORD[edit.turnBetween(a, b)]}${b.name && b.name !== a.name ? ` in ${b.name}` : ''}`; };
 const est = (o, ...k) => (k.some((x) => o.estimated?.includes(x)) ? ' <span class="soft">(geschätzt)</span>' : '');
 
 // ---- Bedienfelder ----
@@ -101,6 +160,7 @@ function nodePanel(n) {
     <div class="row"><label for="yellow">Gelb (s)</label><input type="number" id="yellow" min="1" max="6" value="${p.yellow}"></div>
     <div class="row"><label for="allRed">Alle rot zwischen den Phasen (s)</label><input type="number" id="allRed" min="0" max="10" value="${p.allRed}"></div>`;
   }
+  if (n.conns.length) h += `<h3>Fahrwege durch die Kreuzung</h3><p class="soft">Einen Fahrweg wählen und auf der Karte zurechtziehen.</p><select id="path" class="full" aria-label="Fahrweg bearbeiten"><option value="">Fahrweg wählen</option>${n.conns.map((c) => `<option value="${esc(c.id)}">${esc(connName(c))}</option>`).join('')}</select>`;
   return h + sparks(inc.filter((e) => e.measured));
 }
 
@@ -113,6 +173,7 @@ function edgePanel(e) {
   let h = `<h2 style="margin-top:14px">${esc(approachName(e))}</h2><p class="soft">bis ${esc(nodeName(sim.rt, e.node))}, ${fmt(e.len)} m lang</p>
   <div class="row"><span>Fahrspuren${est(src, 'lanes')}</span><span class="group"><button id="less" aria-label="Spur entfernen"${src.lanes < 2 ? ' disabled' : ''}>−</button><b>${src.lanes}</b><button id="more" aria-label="Spur hinzufügen"${src.lanes > 4 ? ' disabled' : ''}>+</button></span></div>
   <div class="row"><label for="kmh">Tempolimit${est(src, 'speedKmh')}</label><select id="kmh">${[...new Set([20, 25, 30, 40, 50, 60, 70, 80, src.speedKmh])].sort((a, b) => a - b).map((v) => `<option${v === src.speedKmh ? ' selected' : ''} value="${v}">${v} km/h</option>`).join('')}</select></div>`;
+  h += '<button id="road" style="margin-top:8px">Straßenverlauf bearbeiten</button>';
   if (targets.length) {
     h += `<h3>Abbiegen am Ende dieser Strecke</h3>${[...e.lanes].reverse().map((l) => `<div class="phase"><b>${e.lanes.length === 1 ? 'Einzige Spur' : l.index === 0 ? 'Rechte Spur' : l.index === e.lanes.length - 1 ? 'Linke Spur' : `Spur ${l.index + 1} von rechts`}</b><div class="chips">${targets.map((t) => { const w = edit.turnBetween(e, t); return `<button class="tog" data-turn="${l.index}|${esc(t.id)}" aria-pressed="${l.conns.some((c) => c.toEdge === t)}">${TURN[w]} ${esc(t.name || TURNWORD[w])}</button>`; }).join('')}</div></div>`).join('')}`;
     const lost = targets.filter((t) => !e.nextEdges.has(t));
@@ -158,10 +219,11 @@ function measurePanel() {
 
 function panel() {
   const el = $('panel'), scroll = el.scrollTop, focus = document.activeElement?.id;
+  updateShape();
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === tab);
   if (tab === 'edit') {
     const n = sel?.type === 'node' && sim.rt.nodes.get(sel.id), e = sel?.type === 'edge' && sim.rt.edges.get(sel.id);
-    el.innerHTML = picker() + (n ? nodePanel(n) : e ? edgePanel(e) : '<p style="margin-top:16px">Ein Knoten zeigt Vorfahrt und Ampelphasen. Eine Straße zeigt Spuren, Abbiegen und Tempolimit.</p>');
+    el.innerHTML = shape ? shapePanel() : picker() + (n ? nodePanel(n) : e ? edgePanel(e) : '<p style="margin-top:16px">Ein Knoten zeigt Vorfahrt und Ampelphasen. Eine Straße zeigt Spuren, Abbiegen und Tempolimit.</p>');
   } else el.innerHTML = tab === 'demand' ? demandPanel() : measurePanel();
   el.scrollTop = scroll;
   if (focus && el.contains($(focus))) $(focus).focus({ preventScroll: true });
@@ -210,6 +272,10 @@ function events() {
     const b = ev.target.closest('button'); if (!b) return;
     const d = b.dataset, node = sel?.id, p = scenario.signals[node];
     if (b.id === 'run') measureRun();
+    else if (b.id === 'road') { shape = { type: 'road', id: sel.id, selected: null }; panel(); }
+    else if (b.id === 'shapeDone') { shape = null; panel(); }
+    else if (b.id === 'removePoint') removePoint();
+    else if (b.id === 'clearPath') change('Einfacher Bogen', () => edit.setPath(net, shape.id, []), { network: true });
     else if (b.id === 'csv') copy(toCsv(runs.at(-1)), b);
     else if (b.id === 'less' || b.id === 'more') change('Spurzahl', () => edit.setLanes(net, sel.id, sim.rt.edges.get(sel.id).lanes.length + (b.id === 'more' ? 1 : -1)), { network: true });
     else if (d.turn) { const [l, t] = d.turn.split('|'); change('Abbiegen', () => edit.toggleTurn(net, scenario, sel.id, +l, t), { network: true }); }
@@ -230,19 +296,26 @@ function events() {
     const t = ev.target, p = scenario.signals[sel?.id], num = () => Math.min(+t.max, Math.max(+t.min, Math.round(Number(t.value)) || 0));
     if (t.type === 'range') { undo.at(-1).merge = null; panel(); }
     else if (t.id === 'pick') { sel = t.value ? { type: t.value.split(':')[0], id: t.value.slice(t.value.indexOf(':') + 1) } : null; if (sel) view.fit(sel.type === 'node' ? [sel.id] : [sim.rt.edges.get(sel.id).from, sim.rt.edges.get(sel.id).to]); panel(); }
+    else if (t.id === 'path') { if (t.value) { shape = { type: 'path', id: t.value, selected: null }; panel(); } }
     else if (t.id === 'control') change('Regelung', () => edit.setControl(net, sel.id, t.value), { network: true });
     else if (t.dataset.approach) change('Vorfahrt', () => edit.setApproach(net, t.dataset.approach, t.value), { network: true });
     else if (t.id === 'kmh') change('Tempolimit', () => edit.setSpeed(net, sel.id, +t.value), { network: true });
     else if (['offset', 'yellow', 'allRed'].includes(t.id)) change('Ampel', () => { p[t.id] = num(); delete p.estimated; });
     else if (t.id === 'seed') change('Zufall', () => { scenario.seed = num(); });
   });
-  document.querySelector('nav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; $('panel').scrollTop = 0; panel(); } });
+  document.querySelector('nav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; if (tab !== 'edit') shape = null; $('panel').scrollTop = 0; panel(); } });
   $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Start'; $('play').setAttribute('aria-pressed', playing); };
   $('undo').onclick = () => {
     const u = undo.pop(); if (!u) return;
     const p = JSON.parse(u.state); net = p.network; sim.load(net, p.scenario); scenario = sim.scenario; view.rt = sim.rt;
     marks.push({ t: sim.time }); $('undo').disabled = !undo.length; save(); panel();
   };
+  document.addEventListener('keydown', (ev) => {
+    if (!shape || ev.target.closest('input,select,textarea,dialog')) return;
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removePoint(); }
+    if (ev.key === 'Escape') { shape = null; panel(); }
+  });
+  $('mapmode').onchange = () => { view.mode = $('mapmode').value; };
   $('zin').onclick = () => view.zoom(1.4); $('zout').onclick = () => view.zoom(1 / 1.4); $('fit').onclick = () => view.fit();
   $('files').onclick = () => { $('json').value = JSON.stringify(project(), null, 1); $('fileError').hidden = true; $('dialog').showModal(); };
   $('close').onclick = () => $('dialog').close();
@@ -282,10 +355,12 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-view = new View($('canvas'), (s) => { sel = s; if (s) tab = 'edit'; panel(); });
+view = new View($('canvas'), (s) => { if (shape) return; sel = s; if (s) tab = 'edit'; panel(); }, dropHandle);
 let start = null;
 try { start = parse(JSON.parse(localStorage.getItem(KEY))); } catch { /* nichts Brauchbares gespeichert */ }
-open(start ?? await example());
+const first = await example();
+if (start && edit.adoptPaths(start.network, first.network)) start.scenario ??= first.scenario;
+open(start ?? first);
 if (!start) { // zum Einstieg gleich eine Ampelkreuzung zeigen
   const busiest = [...sim.rt.nodes.values()].filter((n) => n.signal && !n.joint).sort((a, b) => b.conns.length - a.conns.length)[0];
   if (busiest) { sel = { type: 'node', id: busiest.id }; view.fit([busiest.id]); panel(); }

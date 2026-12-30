@@ -1,6 +1,6 @@
 // Übersetzt eine Netzdatei (Format "easytrafficsim-network" v1) in das Laufzeitmodell der Simulation.
 // Das ist die einzige Stelle, die das Dateiformat kennt.
-import { clean, cumulative, curve, dist, offsetRight, pointAt, slice, turnAngle } from './geometry.js';
+import { clean, cumulative, curve, dist, distToLine, minRadius, offsetRight, pointAt, slice, smooth, turnAngle } from './geometry.js';
 
 export const LANE_WIDTH = 3.25;
 const CONFLICT_DISTANCE = 2.1;
@@ -77,6 +77,7 @@ export function validate(net) {
   for (const c of net.connections ?? []) {
     const f = edges.get(c.from), t = edges.get(c.to);
     if (!f || !t || f.to !== t.from) errors.push(`Verbindung ${c.id}: Kanten passen nicht zusammen.`);
+    else if (c.path && !(Array.isArray(c.path) && c.path.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) errors.push(`Verbindung ${c.id}: Verlauf ungültig.`);
     else if (!(c.fromLane >= 0 && c.fromLane < f.lanes && c.toLane >= 0 && c.toLane < t.lanes)) errors.push(`Verbindung ${c.id}: Spur existiert nicht.`);
   }
   return errors;
@@ -136,12 +137,49 @@ function findRings(net) {
   return ids;
 }
 
+/** Fahrlinie durch die Kreuzung: vorgegebener Verlauf mit runden Ecken oder ein einfacher Bogen. */
+function connectionLine(path, a, ha, b, hb) {
+  if (!path?.length) return curve(a, ha, b, hb);
+  // Liegt die Spur vor oder nach der Kreuzung seitlich versetzt, wird der Versatz auf 20 m ausgeglichen.
+  const side = (p, q, h) => (p[0] - q[0]) * -Math.sin(h) + (p[1] - q[1]) * Math.cos(h);
+  const shift = (end, h, p, q) => {
+    if (!q || Math.abs(turnAngle(h, Math.atan2(q[1] - p[1], q[0] - p[0]))) > 0.5) return null;
+    const d = side(end, p, h);
+    return Math.abs(d) < 8 ? [-Math.sin(h) * d, Math.cos(h) * d] : null;
+  };
+  const n = path.length, s0 = shift(a, ha, path[0], path[1]), s1 = n > 1 ? shift(b, hb + Math.PI, path[n - 1], path[n - 2]) : null;
+  path = path.map((p) => [0, 1].map((k) => p[k] + (s0 ? s0[k] * Math.max(0, 1 - dist(p, path[0]) / 20) : 0) + (s1 ? s1[k] * Math.max(0, 1 - dist(p, path[n - 1]) / 20) : 0)));
+  // Punkte, die hinter dem Start oder vor dem Ziel liegen würden, weglassen
+  const ahead = (p, q, h) => (p[0] - q[0]) * Math.cos(h) + (p[1] - q[1]) * Math.sin(h);
+  const via = path.filter((p) => dist(p, a) > 3 && dist(p, b) > 3 && !(dist(p, a) < 12 && ahead(p, a, ha) < 0) && !(dist(p, b) < 12 && ahead(p, b, hb) > 0));
+  if (!via.length) return curve(a, ha, b, hb);
+  let line = smooth([a, ...via, b]);
+  // Knickt der Verlauf erst direkt an der Spur ab, die letzten 8 m als Bogen fahren.
+  const len = cumulative(line).at(-1), cut = Math.min(8, len / 3);
+  const end = pointAt(line, cumulative(line), len - 0.1), start = pointAt(line, cumulative(line), 0.1);
+  if (Math.abs(turnAngle(end.angle, hb)) > 0.35) {
+    const p = pointAt(line, cumulative(line), len - cut);
+    line = [...slice(line, 0, len - cut), ...curve([p.x, p.y], p.angle, b, hb).slice(1)];
+  }
+  if (Math.abs(turnAngle(ha, start.angle)) > 0.35) {
+    const cum = cumulative(line), p = pointAt(line, cum, cut);
+    line = [...curve(a, ha, [p.x, p.y], p.angle).slice(0, -1), ...slice(line, cut, cum.at(-1))];
+  }
+  return clean(line);
+}
+
 export function compile(net) {
   const nodes = new Map(net.nodes.map((n) => [n.id, {
     ...n, source: n.boundary, boundary: n.boundary || n.kind === 'end', signal: n.control === 'signal', joint: isJoint(net, n.id), in: [], out: [], conns: [],
   }]));
   const edges = new Map();
   const ringNodes = new Set(findRings(net));
+  // Zusammengefasste Kreuzungen: die Straßen enden an verschiedenen Stellen, Verbindungen haben einen eigenen Verlauf.
+  const merged = new Set();
+  for (const id of new Set((net.connections ?? []).filter((c) => c.path).map((c) => net.edges.find((e) => e.id === c.from).to))) {
+    const ends = net.edges.flatMap((e) => [...(e.to === id ? [e.geometry.at(-1)] : []), ...(e.from === id ? [e.geometry[0]] : [])]);
+    if (ends.some((a) => ends.some((b) => dist(a, b) > 4))) merged.add(id);
+  }
 
   for (const e of net.edges) {
     let g = clean(e.geometry);
@@ -151,6 +189,12 @@ export function compile(net) {
       const n = nodes.get(id);
       if (n.boundary) return 0;
       const half = Math.max(...net.edges.filter((x) => x.from === id || x.to === id).map((x) => x.lanes)) * LANE_WIDTH;
+      if (merged.has(id)) { // nur dort kürzen, wo eine andere Straße am selben Punkt ankommt
+        const others = net.edges.filter((x) => x.id !== e.id && x.id !== e.reverse && ((x.to === id && dist(x.geometry.at(-1), end) < 4) || (x.from === id && dist(x.geometry[0], end) < 4)));
+        const wide = Math.max(0, ...others.map((x) => (x.lanes * LANE_WIDTH) / (x.reverse == null ? 2 : 1)));
+        const crossed = net.connections.some((c) => c.path && ![e.id, e.reverse].includes(c.from) && ![e.id, e.reverse].includes(c.to) && distToLine(end, c.path) < 5 && net.edges.some((x) => x.id === c.from && x.to === id));
+        return others.length || crossed ? Math.min(Math.max(wide + 3, crossed ? 9 : 0), len * 0.55) : 0;
+      }
       const r = n.joint ? 0.5 : (n.radius ?? (ringNodes.has(id) ? 4.5 : half + 5));
       return Math.max(0, Math.min(r - dist(end, [n.x, n.y]), len * (ringNodes.has(id) ? 0.3 : 0.4)));
     };
@@ -180,15 +224,16 @@ export function compile(net) {
   for (const c of [...given, ...auto]) {
     const fe = edges.get(c.from), te = edges.get(c.to), a = fe.lanes[c.fromLane], b = te.lanes[c.toLane];
     const pa = pointAt(a.pts, a.cum, a.len), pb = pointAt(b.pts, b.cum, 0);
-    const pts = curve([pa.x, pa.y], pa.angle, [pb.x, pb.y], pb.angle);
+    const pts = connectionLine(c.path, [pa.x, pa.y], pa.angle, [pb.x, pb.y], pb.angle);
     const sweep = Math.abs(turnAngle(pa.angle, pb.angle));
     const len = cumulative(pts).at(-1);
-    const vmax = Math.min(fe.vmax, te.vmax, sweep > 0.35 ? Math.max(5.5, Math.sqrt(3 * (len / sweep))) : 99);
+    const radius = c.path ? minRadius(pts) : sweep > 0.35 ? len / sweep : Infinity;
+    const vmax = Math.min(fe.vmax, te.vmax, Math.max(5.5, Math.sqrt(3 * radius)));
     const p = makePath(`${a.id}>${b.id}`, pts, vmax);
     if (conns.has(p.id)) continue;
     Object.assign(p, {
       kind: 'conn', from: a, to: b, fromEdge: fe, toEdge: te, node: fe.node, turn: c.turn ?? turnOf(fe, te),
-      heading: pa.angle, movement: movementKey(fe.id, te.id), conflicts: [], approaching: [],
+      heading: pa.angle, guide: c.path ?? null, movement: movementKey(fe.id, te.id), conflicts: [], approaching: [],
     });
     conns.set(p.id, p);
     a.conns.push(p);
