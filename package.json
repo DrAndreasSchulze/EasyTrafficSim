@@ -1,0 +1,13 @@
+{
+  "name": "easytrafficsim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Verkehrssimulation auf Straßennetzen aus Kartenausschnitten",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "import": "node bin/import-osm.js",
+    "serve": "node bin/serve.js",
+    "test": "node --test"
+  }
+}

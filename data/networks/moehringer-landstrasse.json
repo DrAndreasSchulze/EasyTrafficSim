@@ -1,0 +1,5829 @@
+{
+ "format": "easytrafficsim-network",
+ "version": 1,
+ "meta": {
+  "name": "Möhringer Landstraße, Stuttgart",
+  "origin": {
+   "lat": 48.729304,
+   "lon": 9.12116
+  },
+  "region": {
+   "type": "street",
+   "street": "Möhringer Landstraße",
+   "area": "Stuttgart",
+   "radius": 60
+  },
+  "drivingSide": "right",
+  "source": {
+   "name": "OpenStreetMap",
+   "url": "https://www.openstreetmap.org/",
+   "license": "ODbL-1.0",
+   "licenseUrl": "https://www.openstreetmap.org/copyright",
+   "attribution": "© OpenStreetMap-Mitwirkende",
+   "dataTimestamp": "2026-12-30T13:20:10Z"
+  },
+  "importOptions": {
+   "mergeDistance": 15,
+   "signalDistance": 40,
+   "maxJunctionSize": 90,
+   "includeService": false
+  }
+ },
+ "nodes": [
+  {
+   "id": "n12196984701",
+   "x": -528.59,
+   "y": 129.36,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    12196984701
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n1338584616",
+   "x": -630.01,
+   "y": -0.38,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    1338584616
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n1338584641",
+   "x": -579.37,
+   "y": 132.68,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    1338584641
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n13619704782",
+   "x": -144.93,
+   "y": 138.44,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    13619704782
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n14158295462",
+   "x": -630.41,
+   "y": 140.01,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    14158295462
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n14162596711",
+   "x": -631.44,
+   "y": 99.23,
+   "kind": "end",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    14162596711
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n14313186399",
+   "x": -409.44,
+   "y": 119.53,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    14313186399
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n151053000",
+   "x": -269.58,
+   "y": 164.26,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    151053000
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n1716476871",
+   "x": 251.38,
+   "y": -103.85,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    1716476871
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n1723193690",
+   "x": -286.32,
+   "y": 2.89,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    1723193690
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n195960367",
+   "x": 622.65,
+   "y": -77,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    195960367
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n2092870853",
+   "x": 594.25,
+   "y": -135.75,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    2092870853
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n2301396339",
+   "x": -220.45,
+   "y": 16.92,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    2301396339
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n242537091",
+   "x": 145.83,
+   "y": -84.93,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    242537091
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n255122993",
+   "x": 490.54,
+   "y": -34.52,
+   "kind": "crossing",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    255122993
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n255126872",
+   "x": -104.03,
+   "y": -37.21,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    255126872
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n255126884",
+   "x": 338.85,
+   "y": -26.23,
+   "kind": "end",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    255126884
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n255126885",
+   "x": 306.92,
+   "y": -155.22,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    255126885
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n255126890",
+   "x": 463.41,
+   "y": -24.9,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    255126890
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n270165329",
+   "x": 448.41,
+   "y": -109.91,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    270165329
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n30161351",
+   "x": -29.72,
+   "y": 182.88,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    30161351
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n30165636",
+   "x": -27.48,
+   "y": 76.47,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    30165636
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n30166109",
+   "x": 187.02,
+   "y": 116.53,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    30166109
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n30166113",
+   "x": 306.41,
+   "y": 101.67,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    30166113
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3105890461",
+   "x": -507.77,
+   "y": 57.12,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    3105890461
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3107511",
+   "x": -406.8,
+   "y": 56.47,
+   "kind": "junction",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    3107511,
+    1687782602,
+    1687782605,
+    1687782607
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3107533",
+   "x": -307.48,
+   "y": 55.25,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    3107533
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3107537",
+   "x": -267.18,
+   "y": 38.62,
+   "kind": "crossing",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    3107537
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3107546",
+   "x": -267.43,
+   "y": 58.32,
+   "kind": "junction",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    3107546,
+    2301396344,
+    3530015216,
+    3530015219,
+    5645845999,
+    5645846000
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3307559794",
+   "x": -248.06,
+   "y": -15.89,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    3307559794
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n34578619",
+   "x": -604.71,
+   "y": 72.59,
+   "kind": "crossing",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    34578619
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3529922836",
+   "x": -313.22,
+   "y": -22.2,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    3529922836
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n3530640958",
+   "x": -375.81,
+   "y": 56.15,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    3530640958
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n4411340553",
+   "x": 321.84,
+   "y": 20.56,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    4411340553
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n4411340719",
+   "x": 257.92,
+   "y": 37.53,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    4411340719
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n466091214",
+   "x": -261.4,
+   "y": -17.53,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    466091214
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n498318495",
+   "x": 300.21,
+   "y": 33.18,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    498318495
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n498318510",
+   "x": 278.74,
+   "y": 27.36,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    498318510
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n498318511",
+   "x": 282.79,
+   "y": 38.1,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    498318511
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n498346",
+   "x": -627.83,
+   "y": 60.03,
+   "kind": "junction",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    498346,
+    21451986,
+    278335143,
+    418810939,
+    534437879,
+    553365062,
+    3105890458,
+    3105890462,
+    3105890466,
+    3105890478,
+    4572850442
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n5428268224",
+   "x": 505.98,
+   "y": -40.22,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    5428268224
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n5428274085",
+   "x": 570.77,
+   "y": -62.27,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    5428274085
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n5429347520",
+   "x": 686.91,
+   "y": -88.65,
+   "kind": "crossing",
+   "control": "signal",
+   "boundary": true,
+   "osmNodes": [
+    5429347520
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n5429347532",
+   "x": 627.5,
+   "y": -13.97,
+   "kind": "crossing",
+   "control": "signal",
+   "boundary": true,
+   "osmNodes": [
+    5429347532
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n551514",
+   "x": 179.24,
+   "y": 56.48,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    551514
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n551515",
+   "x": -409.38,
+   "y": -36.98,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    551515
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n551534",
+   "x": 614.03,
+   "y": -51.52,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    551534
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n551535",
+   "x": 601.45,
+   "y": -94.6,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    551535
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n551558",
+   "x": 104.88,
+   "y": 70.71,
+   "kind": "crossing",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    551558
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n551565",
+   "x": -182.29,
+   "y": 63.29,
+   "kind": "junction",
+   "control": "signal",
+   "boundary": false,
+   "osmNodes": [
+    551565,
+    551575,
+    3107557,
+    2301396343,
+    2301396345,
+    3307559795,
+    3530617213,
+    3530617217,
+    3530617219,
+    5645846001,
+    5645846002,
+    5645846003,
+    5645846004,
+    5645846005
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n559808604",
+   "x": -574.81,
+   "y": 94.29,
+   "kind": "end",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    559808604
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n5875350560",
+   "x": -565.08,
+   "y": 131.77,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    5875350560
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n60728640",
+   "x": 286.5,
+   "y": 18.67,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    60728640
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n60728643",
+   "x": 298.15,
+   "y": 22.03,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    60728643
+   ],
+   "estimated": [
+    "control"
+   ]
+  },
+  {
+   "id": "n60728645",
+   "x": 292.93,
+   "y": 40.04,
+   "kind": "junction",
+   "control": "priority",
+   "boundary": false,
+   "osmNodes": [
+    60728645
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n885533668",
+   "x": -572.25,
+   "y": 57.35,
+   "kind": "passthrough",
+   "control": "none",
+   "boundary": false,
+   "osmNodes": [
+    885533668
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n908478117",
+   "x": -684.84,
+   "y": 60.41,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    908478117
+   ],
+   "estimated": []
+  },
+  {
+   "id": "n9152620419",
+   "x": 647.19,
+   "y": -17.52,
+   "kind": "end",
+   "control": "none",
+   "boundary": true,
+   "osmNodes": [
+    9152620419
+   ],
+   "estimated": []
+  }
+ ],
+ "edges": [
+  {
+   "id": "e12196984701_559808604",
+   "from": "n12196984701",
+   "to": "n559808604",
+   "name": "Haeberlinstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 58.03,
+   "geometry": [
+    [
+     -528.59,
+     129.36
+    ],
+    [
+     -553.6,
+     110.38
+    ],
+    [
+     -574.81,
+     94.29
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e559808604_12196984701",
+   "osmWays": [
+    25342897
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e1338584616_3105890458",
+   "from": "n1338584616",
+   "to": "n498346",
+   "name": "Herrenberger Straße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 43.44,
+   "geometry": [
+    [
+     -630.01,
+     -0.38
+    ],
+    [
+     -632.42,
+     21.36
+    ],
+    [
+     -632.97,
+     26.59
+    ],
+    [
+     -633.21,
+     31.33
+    ],
+    [
+     -633.03,
+     36.77
+    ],
+    [
+     -631.02,
+     42.56
+    ]
+   ],
+   "approach": "signal",
+   "reverse": null,
+   "osmWays": [
+    236861545
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e1338584641_3105890478",
+   "from": "n1338584641",
+   "to": "n498346",
+   "name": "Rottweiler Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "right"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 75.98,
+   "geometry": [
+    [
+     -579.37,
+     132.68
+    ],
+    [
+     -594.1,
+     113.51
+    ],
+    [
+     -608.07,
+     99.59
+    ],
+    [
+     -624.53,
+     86.34
+    ],
+    [
+     -632.53,
+     78.86
+    ]
+   ],
+   "approach": "signal",
+   "reverse": null,
+   "osmWays": [
+    156540684
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e13619704782_3530617219",
+   "from": "n13619704782",
+   "to": "n551565",
+   "name": "Höhenrandstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 53.59,
+   "geometry": [
+    [
+     -144.93,
+     138.44
+    ],
+    [
+     -156.26,
+     111.49
+    ],
+    [
+     -166.04,
+     89.18
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e3530617219_13619704782",
+   "osmWays": [
+    591366905
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e14158295462_14162596711",
+   "from": "n14158295462",
+   "to": "n14162596711",
+   "name": "Haugstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 40.79,
+   "geometry": [
+    [
+     -630.41,
+     140.01
+    ],
+    [
+     -631.44,
+     99.23
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e14162596711_14158295462",
+   "osmWays": [
+    24162338
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e14162596711_14158295462",
+   "from": "n14162596711",
+   "to": "n14158295462",
+   "name": "Haugstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 40.79,
+   "geometry": [
+    [
+     -631.44,
+     99.23
+    ],
+    [
+     -630.41,
+     140.01
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e14158295462_14162596711",
+   "osmWays": [
+    24162338
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e14313186399_1687782607",
+   "from": "n14313186399",
+   "to": "n3107511",
+   "name": "Scharrstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 54.34,
+   "geometry": [
+    [
+     -409.44,
+     119.53
+    ],
+    [
+     -409.33,
+     101.25
+    ],
+    [
+     -409.22,
+     82.11
+    ],
+    [
+     -409.11,
+     65.2
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e1687782607_14313186399",
+   "osmWays": [
+    1106288862,
+    13222313
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e151053000_5645846000",
+   "from": "n151053000",
+   "to": "n3107546",
+   "name": "Fanny-Leicht-Straße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 96.95,
+   "geometry": [
+    [
+     -269.58,
+     164.26
+    ],
+    [
+     -269.66,
+     82.06
+    ],
+    [
+     -269.73,
+     70.25
+    ],
+    [
+     -269.75,
+     67.31
+    ]
+   ],
+   "approach": "signal",
+   "reverse": null,
+   "osmWays": [
+    15574503,
+    362417268
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e1687782602_551515",
+   "from": "n3107511",
+   "to": "n551515",
+   "name": "Scharrstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 84.85,
+   "geometry": [
+    [
+     -409.05,
+     47.87
+    ],
+    [
+     -408.95,
+     30.39
+    ],
+    [
+     -409.12,
+     4.1
+    ],
+    [
+     -409.38,
+     -36.98
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e551515_1687782602",
+   "osmWays": [
+    13796497,
+    621812231
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e1687782605_3530640958",
+   "from": "n3107511",
+   "to": "n3530640958",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 24.15,
+   "geometry": [
+    [
+     -399.96,
+     56.36
+    ],
+    [
+     -375.81,
+     56.15
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3530640958_1687782605",
+   "osmWays": [
+    346558782
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e1687782607_14313186399",
+   "from": "n3107511",
+   "to": "n14313186399",
+   "name": "Scharrstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 54.34,
+   "geometry": [
+    [
+     -409.11,
+     65.2
+    ],
+    [
+     -409.22,
+     82.11
+    ],
+    [
+     -409.33,
+     101.25
+    ],
+    [
+     -409.44,
+     119.53
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e14313186399_1687782607",
+   "osmWays": [
+    13222313,
+    1106288862
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e1716476871_60728640",
+   "from": "n1716476871",
+   "to": "n60728640",
+   "name": "Am Wallgraben",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 127.45,
+   "geometry": [
+    [
+     251.38,
+     -103.85
+    ],
+    [
+     283.76,
+     9.25
+    ],
+    [
+     285.2,
+     13.95
+    ],
+    [
+     286.5,
+     18.67
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "e60728640_1716476871",
+   "osmWays": [
+    24862768,
+    443575568
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e1723193690_3529922836",
+   "from": "n1723193690",
+   "to": "n3529922836",
+   "name": "Filderhofstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 36.79,
+   "geometry": [
+    [
+     -286.32,
+     2.89
+    ],
+    [
+     -313.22,
+     -22.2
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3529922836_1723193690",
+   "osmWays": [
+    346470119
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e1723193690_466091214",
+   "from": "n1723193690",
+   "to": "n466091214",
+   "name": "Ruppmannstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "through"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 32.23,
+   "geometry": [
+    [
+     -286.32,
+     2.89
+    ],
+    [
+     -280.75,
+     -1.99
+    ],
+    [
+     -261.4,
+     -17.53
+    ]
+   ],
+   "approach": "none",
+   "reverse": null,
+   "osmWays": [
+    4067014,
+    39051674
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e195960367_5428274085",
+   "from": "n195960367",
+   "to": "n5428274085",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 53.94,
+   "geometry": [
+    [
+     622.65,
+     -77
+    ],
+    [
+     591.32,
+     -68.71
+    ],
+    [
+     570.77,
+     -62.27
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e5428274085_195960367",
+   "osmWays": [
+    18937008,
+    563231932
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e195960367_5429347520",
+   "from": "n195960367",
+   "to": "n5429347520",
+   "name": "Vaihinger Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 3,
+   "laneAccess": [
+    "all",
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "through"
+    ],
+    [
+     "left"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 65.33,
+   "geometry": [
+    [
+     622.65,
+     -77
+    ],
+    [
+     645.22,
+     -81.78
+    ],
+    [
+     674.35,
+     -86.97
+    ],
+    [
+     686.91,
+     -88.65
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e5429347520_195960367",
+   "osmWays": [
+    592580490,
+    159531656,
+    18937011
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e2092870853_551535",
+   "from": "n2092870853",
+   "to": "n551535",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 60,
+   "length": 41.8,
+   "geometry": [
+    [
+     594.25,
+     -135.75
+    ],
+    [
+     597.43,
+     -113.87
+    ],
+    [
+     601.45,
+     -94.6
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e551535_2092870853",
+   "osmWays": [
+    990494304
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e21451986_34578619",
+   "from": "n498346",
+   "to": "n34578619",
+   "name": "Rottweiler Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 15.49,
+   "geometry": [
+    [
+     -612.77,
+     59.37
+    ],
+    [
+     -604.71,
+     72.59
+    ]
+   ],
+   "approach": "signal",
+   "reverse": null,
+   "osmWays": [
+    156544553
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e2301396339_551565",
+   "from": "n2301396339",
+   "to": "n551565",
+   "name": "Höhenrandstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 3,
+   "laneAccess": [
+    "all",
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "through",
+     "right"
+    ],
+    [
+     "left"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 28.99,
+   "geometry": [
+    [
+     -220.45,
+     16.92
+    ],
+    [
+     -201.71,
+     39.04
+    ]
+   ],
+   "approach": "signal",
+   "reverse": null,
+   "osmWays": [
+    323994781
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e2301396344_5645846001",
+   "from": "n3107546",
+   "to": "n551565",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 22.11,
+   "geometry": [
+    [
+     -242.43,
+     54.97
+    ],
+    [
+     -233.6,
+     55.83
+    ],
+    [
+     -220.47,
+     57.46
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e5645846001_2301396344",
+   "osmWays": [
+    42223037,
+    48923331
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e2301396345_30165636",
+   "from": "n551565",
+   "to": "n30165636",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 122.74,
+   "geometry": [
+    [
+     -149.96,
+     71.89
+    ],
+    [
+     -130.84,
+     74.34
+    ],
+    [
+     -110.47,
+     76.18
+    ],
+    [
+     -91.77,
+     77.06
+    ],
+    [
+     -27.48,
+     76.47
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e30165636_2301396345",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e242537091_551514",
+   "from": "n242537091",
+   "to": "n551514",
+   "name": "Wörthstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 145.77,
+   "geometry": [
+    [
+     145.83,
+     -84.93
+    ],
+    [
+     171.94,
+     8.75
+    ],
+    [
+     179.35,
+     46.13
+    ],
+    [
+     179.83,
+     48.76
+    ],
+    [
+     179.24,
+     56.48
+    ]
+   ],
+   "approach": "yield",
+   "reverse": null,
+   "osmWays": [
+    23560624
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e255122993_255126890",
+   "from": "n255122993",
+   "to": "n255126890",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 28.79,
+   "geometry": [
+    [
+     490.54,
+     -34.52
+    ],
+    [
+     463.41,
+     -24.9
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e255126890_255122993",
+   "osmWays": [
+    443575571
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e255122993_5428268224",
+   "from": "n255122993",
+   "to": "n5428268224",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 16.45,
+   "geometry": [
+    [
+     490.54,
+     -34.52
+    ],
+    [
+     505.98,
+     -40.22
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e5428268224_255122993",
+   "osmWays": [
+    563229566
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e255126872_551565",
+   "from": "n255126872",
+   "to": "n551565",
+   "name": "Spitalackerweg",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 164.35,
+   "geometry": [
+    [
+     -104.03,
+     -37.21
+    ],
+    [
+     -103.97,
+     23.67
+    ],
+    [
+     -184.4,
+     23.83
+    ],
+    [
+     -201.71,
+     39.04
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e551565_255126872",
+   "osmWays": [
+    23560617
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e255126884_255126885",
+   "from": "n255126884",
+   "to": "n255126885",
+   "name": "Bruckenäcker",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 132.89,
+   "geometry": [
+    [
+     338.85,
+     -26.23
+    ],
+    [
+     306.92,
+     -155.22
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e255126885_255126884",
+   "osmWays": [
+    23560628
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e255126885_255126884",
+   "from": "n255126885",
+   "to": "n255126884",
+   "name": "Bruckenäcker",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 132.89,
+   "geometry": [
+    [
+     306.92,
+     -155.22
+    ],
+    [
+     338.85,
+     -26.23
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e255126884_255126885",
+   "osmWays": [
+    23560628
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e255126890_255122993",
+   "from": "n255126890",
+   "to": "n255122993",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 28.79,
+   "geometry": [
+    [
+     463.41,
+     -24.9
+    ],
+    [
+     490.54,
+     -34.52
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e255122993_255126890",
+   "osmWays": [
+    443575571
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e255126890_270165329",
+   "from": "n255126890",
+   "to": "n270165329",
+   "name": "Friedrich-List-Straße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 86.34,
+   "geometry": [
+    [
+     463.41,
+     -24.9
+    ],
+    [
+     461.93,
+     -33.17
+    ],
+    [
+     454.81,
+     -68.73
+    ],
+    [
+     448.41,
+     -109.91
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e270165329_255126890",
+   "osmWays": [
+    24862772
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e255126890_4411340553",
+   "from": "n255126890",
+   "to": "n4411340553",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 148.74,
+   "geometry": [
+    [
+     463.41,
+     -24.9
+    ],
+    [
+     426.29,
+     -11.91
+    ],
+    [
+     404.7,
+     -4.33
+    ],
+    [
+     391.22,
+     0.16
+    ],
+    [
+     345.46,
+     13.96
+    ],
+    [
+     341.58,
+     15.04
+    ],
+    [
+     321.84,
+     20.56
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e4411340553_255126890",
+   "osmWays": [
+    443575571
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e270165329_255126890",
+   "from": "n270165329",
+   "to": "n255126890",
+   "name": "Friedrich-List-Straße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 86.34,
+   "geometry": [
+    [
+     448.41,
+     -109.91
+    ],
+    [
+     454.81,
+     -68.73
+    ],
+    [
+     461.93,
+     -33.17
+    ],
+    [
+     463.41,
+     -24.9
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "e255126890_270165329",
+   "osmWays": [
+    24862772
+   ],
+   "estimated": [
+    "lanes",
+    "approach"
+   ]
+  },
+  {
+   "id": "e30161351_30165636",
+   "from": "n30161351",
+   "to": "n30165636",
+   "name": "Champignystraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 106.43,
+   "geometry": [
+    [
+     -29.72,
+     182.88
+    ],
+    [
+     -27.65,
+     86.83
+    ],
+    [
+     -27.56,
+     83.67
+    ],
+    [
+     -27.48,
+     76.47
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "e30165636_30161351",
+   "osmWays": [
+    4732685
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e30165636_2301396345",
+   "from": "n30165636",
+   "to": "n551565",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 122.74,
+   "geometry": [
+    [
+     -27.48,
+     76.47
+    ],
+    [
+     -91.77,
+     77.06
+    ],
+    [
+     -110.47,
+     76.18
+    ],
+    [
+     -130.84,
+     74.34
+    ],
+    [
+     -149.96,
+     71.89
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e2301396345_30165636",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e30165636_30161351",
+   "from": "n30165636",
+   "to": "n30161351",
+   "name": "Champignystraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 106.43,
+   "geometry": [
+    [
+     -27.48,
+     76.47
+    ],
+    [
+     -27.56,
+     83.67
+    ],
+    [
+     -27.65,
+     86.83
+    ],
+    [
+     -29.72,
+     182.88
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e30161351_30165636",
+   "osmWays": [
+    4732685
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e30165636_551558",
+   "from": "n30165636",
+   "to": "n551558",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 132.56,
+   "geometry": [
+    [
+     -27.48,
+     76.47
+    ],
+    [
+     42.22,
+     74.93
+    ],
+    [
+     59.54,
+     74.61
+    ],
+    [
+     80.57,
+     73.37
+    ],
+    [
+     96.97,
+     71.58
+    ],
+    [
+     104.88,
+     70.71
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e551558_30165636",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e30166109_551514",
+   "from": "n30166109",
+   "to": "n551514",
+   "name": "Wörthstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 60.75,
+   "geometry": [
+    [
+     187.02,
+     116.53
+    ],
+    [
+     179.77,
+     68.48
+    ],
+    [
+     178.65,
+     63.86
+    ],
+    [
+     179.24,
+     56.48
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "e551514_30166109",
+   "osmWays": [
+    4732341
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e30166113_60728645",
+   "from": "n30166113",
+   "to": "n60728645",
+   "name": "Am Wallgraben",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 63.08,
+   "geometry": [
+    [
+     306.41,
+     101.67
+    ],
+    [
+     294.96,
+     49.41
+    ],
+    [
+     293.95,
+     44.29
+    ],
+    [
+     292.93,
+     40.04
+    ]
+   ],
+   "approach": "yield",
+   "reverse": "e60728645_30166113",
+   "osmWays": [
+    443575566,
+    8105067
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e3105890461_3107511",
+   "from": "n3105890461",
+   "to": "n3107511",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 98.69,
+   "geometry": [
+    [
+     -507.77,
+     57.12
+    ],
+    [
+     -496.22,
+     57.07
+    ],
+    [
+     -492.01,
+     57.06
+    ],
+    [
+     -459.69,
+     56.95
+    ],
+    [
+     -453.4,
+     56.88
+    ],
+    [
+     -409.08,
+     56.44
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e3107511_3105890461",
+   "osmWays": [
+    35917268
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3105890461_885533668",
+   "from": "n3105890461",
+   "to": "n885533668",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "right"
+    ],
+    [
+     "through"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 64.48,
+   "geometry": [
+    [
+     -507.77,
+     57.12
+    ],
+    [
+     -508.78,
+     57.12
+    ],
+    [
+     -514.83,
+     57.14
+    ],
+    [
+     -531.75,
+     57.2
+    ],
+    [
+     -533.52,
+     57.21
+    ],
+    [
+     -572.25,
+     57.35
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e885533668_3105890461",
+   "osmWays": [
+    305893208,
+    1106286189
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3105890462_885533668",
+   "from": "n498346",
+   "to": "n885533668",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": [
+    []
+   ],
+   "speedKmh": 50,
+   "length": 18.9,
+   "geometry": [
+    [
+     -591.15,
+     57.41
+    ],
+    [
+     -572.25,
+     57.35
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e885533668_3105890462",
+   "osmWays": [
+    346573452
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3105890466_908478117",
+   "from": "n498346",
+   "to": "n908478117",
+   "name": "Hauptstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "bus",
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 27.83,
+   "geometry": [
+    [
+     -657.02,
+     60.81
+    ],
+    [
+     -680.36,
+     60.66
+    ],
+    [
+     -684.84,
+     60.41
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e908478117_3105890466",
+   "osmWays": [
+    305893207,
+    305893206
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e3107511_3105890461",
+   "from": "n3107511",
+   "to": "n3105890461",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "bus",
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 98.69,
+   "geometry": [
+    [
+     -409.08,
+     56.44
+    ],
+    [
+     -453.4,
+     56.88
+    ],
+    [
+     -459.69,
+     56.95
+    ],
+    [
+     -492.01,
+     57.06
+    ],
+    [
+     -496.22,
+     57.07
+    ],
+    [
+     -507.77,
+     57.12
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3105890461_3107511",
+   "osmWays": [
+    35917268
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3107533_3530640958",
+   "from": "n3107533",
+   "to": "n3530640958",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "bus",
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 68.33,
+   "geometry": [
+    [
+     -307.48,
+     55.25
+    ],
+    [
+     -312.03,
+     55.29
+    ],
+    [
+     -360.65,
+     55.95
+    ],
+    [
+     -366.14,
+     56.02
+    ],
+    [
+     -375.81,
+     56.15
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3530640958_3107533",
+   "osmWays": [
+    346558781
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3107533_5645845999",
+   "from": "n3107533",
+   "to": "n3107546",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "right"
+    ],
+    [
+     "through"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 29.17,
+   "geometry": [
+    [
+     -307.48,
+     55.25
+    ],
+    [
+     -278.32,
+     54.57
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e5645845999_3107533",
+   "osmWays": [
+    39997912
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3107537_1723193690",
+   "from": "n3107537",
+   "to": "n1723193690",
+   "name": "Filderhofstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 41.08,
+   "geometry": [
+    [
+     -267.18,
+     38.62
+    ],
+    [
+     -268.23,
+     32.39
+    ],
+    [
+     -271.53,
+     24.22
+    ],
+    [
+     -286.32,
+     2.89
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    4066968
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e3107546_3107537",
+   "from": "n3107546",
+   "to": "n3107537",
+   "name": "Filderhofstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 16.06,
+   "geometry": [
+    [
+     -269.64,
+     54.49
+    ],
+    [
+     -267.18,
+     38.62
+    ]
+   ],
+   "approach": "signal",
+   "reverse": null,
+   "osmWays": [
+    591497609
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e3307559794_2301396339",
+   "from": "n3307559794",
+   "to": "n2301396339",
+   "name": "Höhenrandstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 42.88,
+   "geometry": [
+    [
+     -248.06,
+     -15.89
+    ],
+    [
+     -220.45,
+     16.92
+    ]
+   ],
+   "approach": "none",
+   "reverse": null,
+   "osmWays": [
+    13828500
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e34578619_5875350560",
+   "from": "n34578619",
+   "to": "n5875350560",
+   "name": "Rottweiler Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 71.26,
+   "geometry": [
+    [
+     -604.71,
+     72.59
+    ],
+    [
+     -584.42,
+     101.27
+    ],
+    [
+     -574.19,
+     116.25
+    ],
+    [
+     -565.08,
+     131.77
+    ]
+   ],
+   "approach": "none",
+   "reverse": null,
+   "osmWays": [
+    156544553
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3529922836_1723193690",
+   "from": "n3529922836",
+   "to": "n1723193690",
+   "name": "Filderhofstraße",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 36.79,
+   "geometry": [
+    [
+     -313.22,
+     -22.2
+    ],
+    [
+     -286.32,
+     2.89
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e1723193690_3529922836",
+   "osmWays": [
+    346470119
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e3530617219_13619704782",
+   "from": "n551565",
+   "to": "n13619704782",
+   "name": "Höhenrandstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 53.59,
+   "geometry": [
+    [
+     -166.04,
+     89.18
+    ],
+    [
+     -156.26,
+     111.49
+    ],
+    [
+     -144.93,
+     138.44
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e13619704782_3530617219",
+   "osmWays": [
+    591366905
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e3530640958_1687782605",
+   "from": "n3530640958",
+   "to": "n3107511",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "right"
+    ],
+    [
+     "through"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 24.15,
+   "geometry": [
+    [
+     -375.81,
+     56.15
+    ],
+    [
+     -399.96,
+     56.36
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e1687782605_3530640958",
+   "osmWays": [
+    346558782
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e3530640958_3107533",
+   "from": "n3530640958",
+   "to": "n3107533",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 68.33,
+   "geometry": [
+    [
+     -375.81,
+     56.15
+    ],
+    [
+     -366.14,
+     56.02
+    ],
+    [
+     -360.65,
+     55.95
+    ],
+    [
+     -312.03,
+     55.29
+    ],
+    [
+     -307.48,
+     55.25
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3107533_3530640958",
+   "osmWays": [
+    346558781
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e4411340553_255126890",
+   "from": "n4411340553",
+   "to": "n255126890",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 148.74,
+   "geometry": [
+    [
+     321.84,
+     20.56
+    ],
+    [
+     341.58,
+     15.04
+    ],
+    [
+     345.46,
+     13.96
+    ],
+    [
+     391.22,
+     0.16
+    ],
+    [
+     404.7,
+     -4.33
+    ],
+    [
+     426.29,
+     -11.91
+    ],
+    [
+     463.41,
+     -24.9
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e255126890_4411340553",
+   "osmWays": [
+    443575571
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e4411340553_498318495",
+   "from": "n4411340553",
+   "to": "n498318495",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 25.84,
+   "geometry": [
+    [
+     321.84,
+     20.56
+    ],
+    [
+     315.05,
+     26.67
+    ],
+    [
+     309.23,
+     28.23
+    ],
+    [
+     303.47,
+     29.79
+    ],
+    [
+     300.21,
+     33.18
+    ]
+   ],
+   "approach": "yield",
+   "reverse": null,
+   "osmWays": [
+    443575573
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e4411340719_498318510",
+   "from": "n4411340719",
+   "to": "n498318510",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 23.63,
+   "geometry": [
+    [
+     257.92,
+     37.53
+    ],
+    [
+     263.75,
+     32.79
+    ],
+    [
+     270.15,
+     31.17
+    ],
+    [
+     274.32,
+     30.12
+    ],
+    [
+     278.74,
+     27.36
+    ]
+   ],
+   "approach": "yield",
+   "reverse": null,
+   "osmWays": [
+    443575572
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e4411340719_551514",
+   "from": "n4411340719",
+   "to": "n551514",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 80.94,
+   "geometry": [
+    [
+     257.92,
+     37.53
+    ],
+    [
+     192.37,
+     53.68
+    ],
+    [
+     189.57,
+     54.37
+    ],
+    [
+     179.24,
+     56.48
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e551514_4411340719",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e498318495_60728645",
+   "from": "n498318495",
+   "to": "n60728645",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 10.33,
+   "geometry": [
+    [
+     300.21,
+     33.18
+    ],
+    [
+     298.54,
+     36.2
+    ],
+    [
+     296.04,
+     38.56
+    ],
+    [
+     292.93,
+     40.04
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105069
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e498318510_60728640",
+   "from": "n498318510",
+   "to": "n60728640",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 12.23,
+   "geometry": [
+    [
+     278.74,
+     27.36
+    ],
+    [
+     279.44,
+     25.01
+    ],
+    [
+     280.63,
+     22.88
+    ],
+    [
+     282.26,
+     21.06
+    ],
+    [
+     284.25,
+     19.63
+    ],
+    [
+     286.5,
+     18.67
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105069
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e498318511_4411340719",
+   "from": "n498318511",
+   "to": "n4411340719",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 25.43,
+   "geometry": [
+    [
+     282.79,
+     38.1
+    ],
+    [
+     275.91,
+     36.88
+    ],
+    [
+     271.88,
+     37.83
+    ],
+    [
+     265.88,
+     39.24
+    ],
+    [
+     257.92,
+     37.53
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    443575574
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e498318511_498318510",
+   "from": "n498318511",
+   "to": "n498318510",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 12.02,
+   "geometry": [
+    [
+     282.79,
+     38.1
+    ],
+    [
+     280.38,
+     35.47
+    ],
+    [
+     278.93,
+     32.2
+    ],
+    [
+     278.57,
+     29.79
+    ],
+    [
+     278.74,
+     27.36
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105069
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e5428268224_255122993",
+   "from": "n5428268224",
+   "to": "n255122993",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 16.45,
+   "geometry": [
+    [
+     505.98,
+     -40.22
+    ],
+    [
+     490.54,
+     -34.52
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e255122993_5428268224",
+   "osmWays": [
+    563229566
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e5428268224_5428274085",
+   "from": "n5428268224",
+   "to": "n5428274085",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 68.44,
+   "geometry": [
+    [
+     505.98,
+     -40.22
+    ],
+    [
+     558.16,
+     -58.16
+    ],
+    [
+     570.77,
+     -62.27
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e5428274085_5428268224",
+   "osmWays": [
+    563229570
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e5428274085_195960367",
+   "from": "n5428274085",
+   "to": "n195960367",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 3,
+   "laneAccess": [
+    "all",
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "through"
+    ],
+    [
+     "left"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 53.94,
+   "geometry": [
+    [
+     570.77,
+     -62.27
+    ],
+    [
+     591.32,
+     -68.71
+    ],
+    [
+     622.65,
+     -77
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e195960367_5428274085",
+   "osmWays": [
+    563231932,
+    18937008
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e5428274085_5428268224",
+   "from": "n5428274085",
+   "to": "n5428268224",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 68.44,
+   "geometry": [
+    [
+     570.77,
+     -62.27
+    ],
+    [
+     558.16,
+     -58.16
+    ],
+    [
+     505.98,
+     -40.22
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e5428268224_5428274085",
+   "osmWays": [
+    563229570
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e5429347520_195960367",
+   "from": "n5429347520",
+   "to": "n195960367",
+   "name": "Vaihinger Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 65.33,
+   "geometry": [
+    [
+     686.91,
+     -88.65
+    ],
+    [
+     674.35,
+     -86.97
+    ],
+    [
+     645.22,
+     -81.78
+    ],
+    [
+     622.65,
+     -77
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e195960367_5429347520",
+   "osmWays": [
+    18937011,
+    159531656,
+    592580490
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e5429347532_551534",
+   "from": "n5429347532",
+   "to": "n551534",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 39.89,
+   "geometry": [
+    [
+     627.5,
+     -13.97
+    ],
+    [
+     624.62,
+     -22.14
+    ],
+    [
+     614.03,
+     -51.52
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e551534_5429347532",
+   "osmWays": [
+    228676075
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e551514_30166109",
+   "from": "n551514",
+   "to": "n30166109",
+   "name": "Wörthstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 60.75,
+   "geometry": [
+    [
+     179.24,
+     56.48
+    ],
+    [
+     178.65,
+     63.86
+    ],
+    [
+     179.77,
+     68.48
+    ],
+    [
+     187.02,
+     116.53
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e30166109_551514",
+   "osmWays": [
+    4732341
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e551514_4411340719",
+   "from": "n551514",
+   "to": "n4411340719",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 80.94,
+   "geometry": [
+    [
+     179.24,
+     56.48
+    ],
+    [
+     189.57,
+     54.37
+    ],
+    [
+     192.37,
+     53.68
+    ],
+    [
+     257.92,
+     37.53
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e4411340719_551514",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e551514_551558",
+   "from": "n551514",
+   "to": "n551558",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 75.78,
+   "geometry": [
+    [
+     179.24,
+     56.48
+    ],
+    [
+     155.96,
+     62.39
+    ],
+    [
+     128.62,
+     67.47
+    ],
+    [
+     115.87,
+     69.35
+    ],
+    [
+     104.88,
+     70.71
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e551558_551514",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e551515_1687782602",
+   "from": "n551515",
+   "to": "n3107511",
+   "name": "Scharrstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 84.85,
+   "geometry": [
+    [
+     -409.38,
+     -36.98
+    ],
+    [
+     -409.12,
+     4.1
+    ],
+    [
+     -408.95,
+     30.39
+    ],
+    [
+     -409.05,
+     47.87
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e1687782602_551515",
+   "osmWays": [
+    621812231,
+    13796497
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e551534_5429347532",
+   "from": "n551534",
+   "to": "n5429347532",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 39.89,
+   "geometry": [
+    [
+     614.03,
+     -51.52
+    ],
+    [
+     624.62,
+     -22.14
+    ],
+    [
+     627.5,
+     -13.97
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e5429347532_551534",
+   "osmWays": [
+    228676075
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e551534_551535",
+   "from": "n551534",
+   "to": "n551535",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 44.88,
+   "geometry": [
+    [
+     614.03,
+     -51.52
+    ],
+    [
+     601.45,
+     -94.6
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e551535_551534",
+   "osmWays": [
+    228676074
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e551534_9152620419",
+   "from": "n551534",
+   "to": "n9152620419",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary_link",
+   "rank": 4,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 48.04,
+   "geometry": [
+    [
+     614.03,
+     -51.52
+    ],
+    [
+     625.5,
+     -36.18
+    ],
+    [
+     633.22,
+     -27.23
+    ],
+    [
+     640.21,
+     -21.52
+    ],
+    [
+     647.19,
+     -17.52
+    ]
+   ],
+   "approach": "none",
+   "reverse": null,
+   "osmWays": [
+    159531668
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e551535_2092870853",
+   "from": "n551535",
+   "to": "n2092870853",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 60,
+   "length": 41.8,
+   "geometry": [
+    [
+     601.45,
+     -94.6
+    ],
+    [
+     597.43,
+     -113.87
+    ],
+    [
+     594.25,
+     -135.75
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e2092870853_551535",
+   "osmWays": [
+    990494304
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e551535_551534",
+   "from": "n551535",
+   "to": "n551534",
+   "name": "Nord-Süd-Straße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 44.88,
+   "geometry": [
+    [
+     601.45,
+     -94.6
+    ],
+    [
+     614.03,
+     -51.52
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e551534_551535",
+   "osmWays": [
+    228676074
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e551558_30165636",
+   "from": "n551558",
+   "to": "n30165636",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 132.56,
+   "geometry": [
+    [
+     104.88,
+     70.71
+    ],
+    [
+     96.97,
+     71.58
+    ],
+    [
+     80.57,
+     73.37
+    ],
+    [
+     59.54,
+     74.61
+    ],
+    [
+     42.22,
+     74.93
+    ],
+    [
+     -27.48,
+     76.47
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e30165636_551558",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e551558_551514",
+   "from": "n551558",
+   "to": "n551514",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 75.78,
+   "geometry": [
+    [
+     104.88,
+     70.71
+    ],
+    [
+     115.87,
+     69.35
+    ],
+    [
+     128.62,
+     67.47
+    ],
+    [
+     155.96,
+     62.39
+    ],
+    [
+     179.24,
+     56.48
+    ]
+   ],
+   "approach": "priority",
+   "reverse": "e551514_551558",
+   "osmWays": [
+    346555665
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e551565_255126872",
+   "from": "n551565",
+   "to": "n255126872",
+   "name": "Spitalackerweg",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 164.35,
+   "geometry": [
+    [
+     -201.71,
+     39.04
+    ],
+    [
+     -184.4,
+     23.83
+    ],
+    [
+     -103.97,
+     23.67
+    ],
+    [
+     -104.03,
+     -37.21
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e255126872_551565",
+   "osmWays": [
+    23560617
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e559808604_12196984701",
+   "from": "n559808604",
+   "to": "n12196984701",
+   "name": "Haeberlinstraße",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 58.03,
+   "geometry": [
+    [
+     -574.81,
+     94.29
+    ],
+    [
+     -553.6,
+     110.38
+    ],
+    [
+     -528.59,
+     129.36
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e12196984701_559808604",
+   "osmWays": [
+    25342897
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e5645845999_3107533",
+   "from": "n3107546",
+   "to": "n3107533",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "bus",
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 29.17,
+   "geometry": [
+    [
+     -278.32,
+     54.57
+    ],
+    [
+     -307.48,
+     55.25
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3107533_5645845999",
+   "osmWays": [
+    39997912
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e5645846001_2301396344",
+   "from": "n551565",
+   "to": "n3107546",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "through"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 22.11,
+   "geometry": [
+    [
+     -220.47,
+     57.46
+    ],
+    [
+     -233.6,
+     55.83
+    ],
+    [
+     -242.43,
+     54.97
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e2301396344_5645846001",
+   "osmWays": [
+    48923331,
+    42223037
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e60728640_1716476871",
+   "from": "n60728640",
+   "to": "n1716476871",
+   "name": "Am Wallgraben",
+   "highway": "tertiary",
+   "rank": 5,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 127.45,
+   "geometry": [
+    [
+     286.5,
+     18.67
+    ],
+    [
+     285.2,
+     13.95
+    ],
+    [
+     283.76,
+     9.25
+    ],
+    [
+     251.38,
+     -103.85
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e1716476871_60728640",
+   "osmWays": [
+    443575568,
+    24862768
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e60728640_60728643",
+   "from": "n60728640",
+   "to": "n60728643",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 12.77,
+   "geometry": [
+    [
+     286.5,
+     18.67
+    ],
+    [
+     289.65,
+     18.19
+    ],
+    [
+     292.82,
+     18.63
+    ],
+    [
+     295.73,
+     19.95
+    ],
+    [
+     298.15,
+     22.03
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105069
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e60728643_4411340553",
+   "from": "n60728643",
+   "to": "n4411340553",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 24.16,
+   "geometry": [
+    [
+     298.15,
+     22.03
+    ],
+    [
+     302.55,
+     22.41
+    ],
+    [
+     307.37,
+     21.11
+    ],
+    [
+     313.2,
+     19.53
+    ],
+    [
+     321.84,
+     20.56
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105068
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e60728643_498318495",
+   "from": "n60728643",
+   "to": "n498318495",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 11.86,
+   "geometry": [
+    [
+     298.15,
+     22.03
+    ],
+    [
+     299.78,
+     24.5
+    ],
+    [
+     300.7,
+     27.33
+    ],
+    [
+     300.84,
+     30.29
+    ],
+    [
+     300.21,
+     33.18
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105069
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e60728645_30166113",
+   "from": "n60728645",
+   "to": "n30166113",
+   "name": "Am Wallgraben",
+   "highway": "residential",
+   "rank": 3,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 30,
+   "length": 63.08,
+   "geometry": [
+    [
+     292.93,
+     40.04
+    ],
+    [
+     293.95,
+     44.29
+    ],
+    [
+     294.96,
+     49.41
+    ],
+    [
+     306.41,
+     101.67
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e30166113_60728645",
+   "osmWays": [
+    8105067,
+    443575566
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  },
+  {
+   "id": "e60728645_498318511",
+   "from": "n60728645",
+   "to": "n498318511",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 10.69,
+   "geometry": [
+    [
+     292.93,
+     40.04
+    ],
+    [
+     289.4,
+     40.51
+    ],
+    [
+     285.9,
+     39.84
+    ],
+    [
+     282.79,
+     38.1
+    ]
+   ],
+   "approach": "priority",
+   "reverse": null,
+   "osmWays": [
+    8105069
+   ],
+   "estimated": [
+    "approach"
+   ]
+  },
+  {
+   "id": "e885533668_3105890461",
+   "from": "n885533668",
+   "to": "n3105890461",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 1,
+   "laneAccess": [
+    "all"
+   ],
+   "laneTurns": null,
+   "speedKmh": 50,
+   "length": 64.48,
+   "geometry": [
+    [
+     -572.25,
+     57.35
+    ],
+    [
+     -533.52,
+     57.21
+    ],
+    [
+     -531.75,
+     57.2
+    ],
+    [
+     -514.83,
+     57.14
+    ],
+    [
+     -508.78,
+     57.12
+    ],
+    [
+     -507.77,
+     57.12
+    ]
+   ],
+   "approach": "none",
+   "reverse": "e3105890461_885533668",
+   "osmWays": [
+    1106286189,
+    305893208
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e885533668_3105890462",
+   "from": "n885533668",
+   "to": "n498346",
+   "name": "Möhringer Landstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "right"
+    ],
+    [
+     "through"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 18.9,
+   "geometry": [
+    [
+     -572.25,
+     57.35
+    ],
+    [
+     -591.15,
+     57.41
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e3105890462_885533668",
+   "osmWays": [
+    346573452
+   ],
+   "estimated": []
+  },
+  {
+   "id": "e908478117_3105890466",
+   "from": "n908478117",
+   "to": "n498346",
+   "name": "Hauptstraße",
+   "highway": "secondary",
+   "rank": 6,
+   "lanes": 2,
+   "laneAccess": [
+    "all",
+    "all"
+   ],
+   "laneTurns": [
+    [
+     "through"
+    ],
+    [
+     "left"
+    ]
+   ],
+   "speedKmh": 50,
+   "length": 27.83,
+   "geometry": [
+    [
+     -684.84,
+     60.41
+    ],
+    [
+     -680.36,
+     60.66
+    ],
+    [
+     -657.02,
+     60.81
+    ]
+   ],
+   "approach": "signal",
+   "reverse": "e3105890466_908478117",
+   "osmWays": [
+    305893206,
+    305893207
+   ],
+   "estimated": [
+    "lanes"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "e1338584616_3105890458.0>e3105890462_885533668.0",
+   "from": "e1338584616_3105890458",
+   "fromLane": 0,
+   "to": "e3105890462_885533668",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e1338584641_3105890478.0>e3105890466_908478117.1",
+   "from": "e1338584641_3105890478",
+   "fromLane": 0,
+   "to": "e3105890466_908478117",
+   "toLane": 1,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e1338584641_3105890478.1>e3105890462_885533668.0",
+   "from": "e1338584641_3105890478",
+   "fromLane": 1,
+   "to": "e3105890462_885533668",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e13619704782_3530617219.0>e2301396345_30165636.0",
+   "from": "e13619704782_3530617219",
+   "fromLane": 0,
+   "to": "e2301396345_30165636",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e13619704782_3530617219.0>e5645846001_2301396344.0",
+   "from": "e13619704782_3530617219",
+   "fromLane": 0,
+   "to": "e5645846001_2301396344",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e14313186399_1687782607.0>e1687782602_551515.0",
+   "from": "e14313186399_1687782607",
+   "fromLane": 0,
+   "to": "e1687782602_551515",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e14313186399_1687782607.0>e1687782605_3530640958.0",
+   "from": "e14313186399_1687782607",
+   "fromLane": 0,
+   "to": "e1687782605_3530640958",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e14313186399_1687782607.0>e3107511_3105890461.1",
+   "from": "e14313186399_1687782607",
+   "fromLane": 0,
+   "to": "e3107511_3105890461",
+   "toLane": 1,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e151053000_5645846000.0>e2301396344_5645846001.0",
+   "from": "e151053000_5645846000",
+   "fromLane": 0,
+   "to": "e2301396344_5645846001",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e151053000_5645846000.0>e3107546_3107537.0",
+   "from": "e151053000_5645846000",
+   "fromLane": 0,
+   "to": "e3107546_3107537",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e151053000_5645846000.0>e5645845999_3107533.1",
+   "from": "e151053000_5645846000",
+   "fromLane": 0,
+   "to": "e5645845999_3107533",
+   "toLane": 1,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e1687782605_3530640958.0>e3530640958_3107533.0",
+   "from": "e1687782605_3530640958",
+   "fromLane": 0,
+   "to": "e3530640958_3107533",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e1716476871_60728640.0>e60728640_60728643.0",
+   "from": "e1716476871_60728640",
+   "fromLane": 0,
+   "to": "e60728640_60728643",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e195960367_5428274085.0>e5428274085_5428268224.0",
+   "from": "e195960367_5428274085",
+   "fromLane": 0,
+   "to": "e5428274085_5428268224",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e2092870853_551535.0>e551535_551534.0",
+   "from": "e2092870853_551535",
+   "fromLane": 0,
+   "to": "e551535_551534",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e21451986_34578619.0>e34578619_5875350560.0",
+   "from": "e21451986_34578619",
+   "fromLane": 0,
+   "to": "e34578619_5875350560",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e2301396339_551565.0>e2301396345_30165636.0",
+   "from": "e2301396339_551565",
+   "fromLane": 0,
+   "to": "e2301396345_30165636",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e2301396339_551565.0>e3530617219_13619704782.0",
+   "from": "e2301396339_551565",
+   "fromLane": 0,
+   "to": "e3530617219_13619704782",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e2301396339_551565.0>e551565_255126872.0",
+   "from": "e2301396339_551565",
+   "fromLane": 0,
+   "to": "e551565_255126872",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e2301396339_551565.1>e5645846001_2301396344.0",
+   "from": "e2301396339_551565",
+   "fromLane": 1,
+   "to": "e5645846001_2301396344",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e2301396339_551565.2>e5645846001_2301396344.1",
+   "from": "e2301396339_551565",
+   "fromLane": 2,
+   "to": "e5645846001_2301396344",
+   "toLane": 1,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e2301396344_5645846001.0>e2301396345_30165636.0",
+   "from": "e2301396344_5645846001",
+   "fromLane": 0,
+   "to": "e2301396345_30165636",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e2301396345_30165636.0>e30165636_30161351.0",
+   "from": "e2301396345_30165636",
+   "fromLane": 0,
+   "to": "e30165636_30161351",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e2301396345_30165636.0>e30165636_551558.0",
+   "from": "e2301396345_30165636",
+   "fromLane": 0,
+   "to": "e30165636_551558",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e242537091_551514.0>e551514_30166109.0",
+   "from": "e242537091_551514",
+   "fromLane": 0,
+   "to": "e551514_30166109",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e242537091_551514.0>e551514_4411340719.0",
+   "from": "e242537091_551514",
+   "fromLane": 0,
+   "to": "e551514_4411340719",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e242537091_551514.0>e551514_551558.0",
+   "from": "e242537091_551514",
+   "fromLane": 0,
+   "to": "e551514_551558",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e255122993_255126890.0>e255126890_270165329.0",
+   "from": "e255122993_255126890",
+   "fromLane": 0,
+   "to": "e255126890_270165329",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e255122993_255126890.0>e255126890_4411340553.0",
+   "from": "e255122993_255126890",
+   "fromLane": 0,
+   "to": "e255126890_4411340553",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e255122993_5428268224.0>e5428268224_5428274085.0",
+   "from": "e255122993_5428268224",
+   "fromLane": 0,
+   "to": "e5428268224_5428274085",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e255122993_5428268224.0>e5428268224_5428274085.1",
+   "from": "e255122993_5428268224",
+   "fromLane": 0,
+   "to": "e5428268224_5428274085",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e255126872_551565.0>e2301396345_30165636.0",
+   "from": "e255126872_551565",
+   "fromLane": 0,
+   "to": "e2301396345_30165636",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e255126872_551565.0>e3530617219_13619704782.0",
+   "from": "e255126872_551565",
+   "fromLane": 0,
+   "to": "e3530617219_13619704782",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e255126872_551565.0>e5645846001_2301396344.1",
+   "from": "e255126872_551565",
+   "fromLane": 0,
+   "to": "e5645846001_2301396344",
+   "toLane": 1,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e255126890_255122993.0>e255122993_5428268224.0",
+   "from": "e255126890_255122993",
+   "fromLane": 0,
+   "to": "e255122993_5428268224",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e255126890_4411340553.0>e4411340553_498318495.0",
+   "from": "e255126890_4411340553",
+   "fromLane": 0,
+   "to": "e4411340553_498318495",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e270165329_255126890.0>e255126890_255122993.0",
+   "from": "e270165329_255126890",
+   "fromLane": 0,
+   "to": "e255126890_255122993",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e270165329_255126890.0>e255126890_4411340553.0",
+   "from": "e270165329_255126890",
+   "fromLane": 0,
+   "to": "e255126890_4411340553",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e30161351_30165636.0>e30165636_2301396345.0",
+   "from": "e30161351_30165636",
+   "fromLane": 0,
+   "to": "e30165636_2301396345",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e30161351_30165636.0>e30165636_551558.0",
+   "from": "e30161351_30165636",
+   "fromLane": 0,
+   "to": "e30165636_551558",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e30165636_2301396345.0>e3530617219_13619704782.0",
+   "from": "e30165636_2301396345",
+   "fromLane": 0,
+   "to": "e3530617219_13619704782",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e30165636_2301396345.0>e5645846001_2301396344.0",
+   "from": "e30165636_2301396345",
+   "fromLane": 0,
+   "to": "e5645846001_2301396344",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e30165636_551558.0>e551558_551514.0",
+   "from": "e30165636_551558",
+   "fromLane": 0,
+   "to": "e551558_551514",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e30166109_551514.0>e551514_4411340719.0",
+   "from": "e30166109_551514",
+   "fromLane": 0,
+   "to": "e551514_4411340719",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e30166109_551514.0>e551514_551558.0",
+   "from": "e30166109_551514",
+   "fromLane": 0,
+   "to": "e551514_551558",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e30166113_60728645.0>e60728645_498318511.0",
+   "from": "e30166113_60728645",
+   "fromLane": 0,
+   "to": "e60728645_498318511",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e3105890461_3107511.0>e1687782602_551515.0",
+   "from": "e3105890461_3107511",
+   "fromLane": 0,
+   "to": "e1687782602_551515",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e3105890461_3107511.0>e1687782605_3530640958.0",
+   "from": "e3105890461_3107511",
+   "fromLane": 0,
+   "to": "e1687782605_3530640958",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3105890461_885533668.0>e885533668_3105890462.0",
+   "from": "e3105890461_885533668",
+   "fromLane": 0,
+   "to": "e885533668_3105890462",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3105890461_885533668.1>e885533668_3105890462.1",
+   "from": "e3105890461_885533668",
+   "fromLane": 1,
+   "to": "e885533668_3105890462",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3105890462_885533668.0>e885533668_3105890461.0",
+   "from": "e3105890462_885533668",
+   "fromLane": 0,
+   "to": "e885533668_3105890461",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107511_3105890461.0>e3105890461_885533668.0",
+   "from": "e3107511_3105890461",
+   "fromLane": 0,
+   "to": "e3105890461_885533668",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e3107511_3105890461.1>e3105890461_885533668.0",
+   "from": "e3107511_3105890461",
+   "fromLane": 1,
+   "to": "e3105890461_885533668",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107511_3105890461.1>e3105890461_885533668.1",
+   "from": "e3107511_3105890461",
+   "fromLane": 1,
+   "to": "e3105890461_885533668",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107533_3530640958.0>e3530640958_1687782605.0",
+   "from": "e3107533_3530640958",
+   "fromLane": 0,
+   "to": "e3530640958_1687782605",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e3107533_3530640958.1>e3530640958_1687782605.0",
+   "from": "e3107533_3530640958",
+   "fromLane": 1,
+   "to": "e3530640958_1687782605",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107533_3530640958.1>e3530640958_1687782605.1",
+   "from": "e3107533_3530640958",
+   "fromLane": 1,
+   "to": "e3530640958_1687782605",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107533_5645845999.0>e3107546_3107537.0",
+   "from": "e3107533_5645845999",
+   "fromLane": 0,
+   "to": "e3107546_3107537",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e3107533_5645845999.1>e2301396344_5645846001.0",
+   "from": "e3107533_5645845999",
+   "fromLane": 1,
+   "to": "e2301396344_5645846001",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107537_1723193690.0>e1723193690_3529922836.0",
+   "from": "e3107537_1723193690",
+   "fromLane": 0,
+   "to": "e1723193690_3529922836",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3107537_1723193690.0>e1723193690_466091214.1",
+   "from": "e3107537_1723193690",
+   "fromLane": 0,
+   "to": "e1723193690_466091214",
+   "toLane": 1,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e3107546_3107537.0>e3107537_1723193690.0",
+   "from": "e3107546_3107537",
+   "fromLane": 0,
+   "to": "e3107537_1723193690",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3307559794_2301396339.0>e2301396339_551565.0",
+   "from": "e3307559794_2301396339",
+   "fromLane": 0,
+   "to": "e2301396339_551565",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3307559794_2301396339.1>e2301396339_551565.1",
+   "from": "e3307559794_2301396339",
+   "fromLane": 1,
+   "to": "e2301396339_551565",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3307559794_2301396339.1>e2301396339_551565.2",
+   "from": "e3307559794_2301396339",
+   "fromLane": 1,
+   "to": "e2301396339_551565",
+   "toLane": 2,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3529922836_1723193690.0>e1723193690_466091214.0",
+   "from": "e3529922836_1723193690",
+   "fromLane": 0,
+   "to": "e1723193690_466091214",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e3530640958_1687782605.0>e1687782607_14313186399.0",
+   "from": "e3530640958_1687782605",
+   "fromLane": 0,
+   "to": "e1687782607_14313186399",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e3530640958_1687782605.1>e3107511_3105890461.1",
+   "from": "e3530640958_1687782605",
+   "fromLane": 1,
+   "to": "e3107511_3105890461",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3530640958_3107533.0>e3107533_5645845999.0",
+   "from": "e3530640958_3107533",
+   "fromLane": 0,
+   "to": "e3107533_5645845999",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e3530640958_3107533.0>e3107533_5645845999.1",
+   "from": "e3530640958_3107533",
+   "fromLane": 0,
+   "to": "e3107533_5645845999",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e4411340553_255126890.0>e255126890_255122993.0",
+   "from": "e4411340553_255126890",
+   "fromLane": 0,
+   "to": "e255126890_255122993",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e4411340553_255126890.0>e255126890_270165329.0",
+   "from": "e4411340553_255126890",
+   "fromLane": 0,
+   "to": "e255126890_270165329",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e4411340553_498318495.0>e498318495_60728645.0",
+   "from": "e4411340553_498318495",
+   "fromLane": 0,
+   "to": "e498318495_60728645",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e4411340719_498318510.0>e498318510_60728640.0",
+   "from": "e4411340719_498318510",
+   "fromLane": 0,
+   "to": "e498318510_60728640",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e4411340719_551514.0>e551514_30166109.0",
+   "from": "e4411340719_551514",
+   "fromLane": 0,
+   "to": "e551514_30166109",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e4411340719_551514.0>e551514_551558.0",
+   "from": "e4411340719_551514",
+   "fromLane": 0,
+   "to": "e551514_551558",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e498318495_60728645.0>e60728645_30166113.0",
+   "from": "e498318495_60728645",
+   "fromLane": 0,
+   "to": "e60728645_30166113",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e498318495_60728645.0>e60728645_498318511.0",
+   "from": "e498318495_60728645",
+   "fromLane": 0,
+   "to": "e60728645_498318511",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e498318510_60728640.0>e60728640_1716476871.0",
+   "from": "e498318510_60728640",
+   "fromLane": 0,
+   "to": "e60728640_1716476871",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e498318510_60728640.0>e60728640_60728643.0",
+   "from": "e498318510_60728640",
+   "fromLane": 0,
+   "to": "e60728640_60728643",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e498318511_4411340719.0>e4411340719_551514.0",
+   "from": "e498318511_4411340719",
+   "fromLane": 0,
+   "to": "e4411340719_551514",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e498318511_498318510.0>e498318510_60728640.0",
+   "from": "e498318511_498318510",
+   "fromLane": 0,
+   "to": "e498318510_60728640",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428268224_255122993.0>e255122993_255126890.0",
+   "from": "e5428268224_255122993",
+   "fromLane": 0,
+   "to": "e255122993_255126890",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428268224_5428274085.0>e5428274085_195960367.0",
+   "from": "e5428268224_5428274085",
+   "fromLane": 0,
+   "to": "e5428274085_195960367",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428268224_5428274085.1>e5428274085_195960367.1",
+   "from": "e5428268224_5428274085",
+   "fromLane": 1,
+   "to": "e5428274085_195960367",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428268224_5428274085.1>e5428274085_195960367.2",
+   "from": "e5428268224_5428274085",
+   "fromLane": 1,
+   "to": "e5428274085_195960367",
+   "toLane": 2,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428274085_195960367.0>e195960367_5429347520.0",
+   "from": "e5428274085_195960367",
+   "fromLane": 0,
+   "to": "e195960367_5429347520",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428274085_195960367.1>e195960367_5429347520.1",
+   "from": "e5428274085_195960367",
+   "fromLane": 1,
+   "to": "e195960367_5429347520",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428274085_195960367.2>e195960367_5429347520.2",
+   "from": "e5428274085_195960367",
+   "fromLane": 2,
+   "to": "e195960367_5429347520",
+   "toLane": 2,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5428274085_5428268224.0>e5428268224_255122993.0",
+   "from": "e5428274085_5428268224",
+   "fromLane": 0,
+   "to": "e5428268224_255122993",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5429347520_195960367.0>e195960367_5428274085.0",
+   "from": "e5429347520_195960367",
+   "fromLane": 0,
+   "to": "e195960367_5428274085",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5429347532_551534.0>e551534_551535.0",
+   "from": "e5429347532_551534",
+   "fromLane": 0,
+   "to": "e551534_551535",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e551514_4411340719.0>e4411340719_498318510.0",
+   "from": "e551514_4411340719",
+   "fromLane": 0,
+   "to": "e4411340719_498318510",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e551514_551558.0>e551558_30165636.0",
+   "from": "e551514_551558",
+   "fromLane": 0,
+   "to": "e551558_30165636",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e551515_1687782602.0>e1687782605_3530640958.0",
+   "from": "e551515_1687782602",
+   "fromLane": 0,
+   "to": "e1687782605_3530640958",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e551515_1687782602.0>e1687782607_14313186399.0",
+   "from": "e551515_1687782602",
+   "fromLane": 0,
+   "to": "e1687782607_14313186399",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e551515_1687782602.0>e3107511_3105890461.1",
+   "from": "e551515_1687782602",
+   "fromLane": 0,
+   "to": "e3107511_3105890461",
+   "toLane": 1,
+   "turn": "left",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e551534_551535.0>e551535_2092870853.0",
+   "from": "e551534_551535",
+   "fromLane": 0,
+   "to": "e551535_2092870853",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e551535_551534.0>e551534_5429347532.0",
+   "from": "e551535_551534",
+   "fromLane": 0,
+   "to": "e551534_5429347532",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e551535_551534.0>e551534_9152620419.0",
+   "from": "e551535_551534",
+   "fromLane": 0,
+   "to": "e551534_9152620419",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e551558_30165636.0>e30165636_2301396345.0",
+   "from": "e551558_30165636",
+   "fromLane": 0,
+   "to": "e30165636_2301396345",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e551558_30165636.0>e30165636_30161351.0",
+   "from": "e551558_30165636",
+   "fromLane": 0,
+   "to": "e30165636_30161351",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e551558_551514.0>e551514_30166109.0",
+   "from": "e551558_551514",
+   "fromLane": 0,
+   "to": "e551514_30166109",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e551558_551514.0>e551514_4411340719.0",
+   "from": "e551558_551514",
+   "fromLane": 0,
+   "to": "e551514_4411340719",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5645845999_3107533.0>e3107533_3530640958.0",
+   "from": "e5645845999_3107533",
+   "fromLane": 0,
+   "to": "e3107533_3530640958",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": [
+    "fromLane"
+   ]
+  },
+  {
+   "id": "e5645845999_3107533.1>e3107533_3530640958.1",
+   "from": "e5645845999_3107533",
+   "fromLane": 1,
+   "to": "e3107533_3530640958",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5645846001_2301396344.0>e5645845999_3107533.1",
+   "from": "e5645846001_2301396344",
+   "fromLane": 0,
+   "to": "e5645845999_3107533",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e5645846001_2301396344.1>e3107546_3107537.0",
+   "from": "e5645846001_2301396344",
+   "fromLane": 1,
+   "to": "e3107546_3107537",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  },
+  {
+   "id": "e60728640_60728643.0>e60728643_4411340553.0",
+   "from": "e60728640_60728643",
+   "fromLane": 0,
+   "to": "e60728643_4411340553",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e60728640_60728643.0>e60728643_498318495.0",
+   "from": "e60728640_60728643",
+   "fromLane": 0,
+   "to": "e60728643_498318495",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e60728643_4411340553.0>e4411340553_255126890.0",
+   "from": "e60728643_4411340553",
+   "fromLane": 0,
+   "to": "e4411340553_255126890",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e60728643_498318495.0>e498318495_60728645.0",
+   "from": "e60728643_498318495",
+   "fromLane": 0,
+   "to": "e498318495_60728645",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e60728645_498318511.0>e498318511_4411340719.0",
+   "from": "e60728645_498318511",
+   "fromLane": 0,
+   "to": "e498318511_4411340719",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e60728645_498318511.0>e498318511_498318510.0",
+   "from": "e60728645_498318511",
+   "fromLane": 0,
+   "to": "e498318511_498318510",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e885533668_3105890461.0>e3105890461_3107511.0",
+   "from": "e885533668_3105890461",
+   "fromLane": 0,
+   "to": "e3105890461_3107511",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e885533668_3105890462.0>e21451986_34578619.0",
+   "from": "e885533668_3105890462",
+   "fromLane": 0,
+   "to": "e21451986_34578619",
+   "toLane": 0,
+   "turn": "right",
+   "estimated": []
+  },
+  {
+   "id": "e885533668_3105890462.1>e3105890466_908478117.1",
+   "from": "e885533668_3105890462",
+   "fromLane": 1,
+   "to": "e3105890466_908478117",
+   "toLane": 1,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e908478117_3105890466.0>e3105890462_885533668.0",
+   "from": "e908478117_3105890466",
+   "fromLane": 0,
+   "to": "e3105890462_885533668",
+   "toLane": 0,
+   "turn": "through",
+   "estimated": []
+  },
+  {
+   "id": "e908478117_3105890466.1>e21451986_34578619.0",
+   "from": "e908478117_3105890466",
+   "fromLane": 1,
+   "to": "e21451986_34578619",
+   "toLane": 0,
+   "turn": "left",
+   "estimated": []
+  }
+ ],
+ "signals": [
+  {
+   "id": "s1687782602",
+   "x": -409.05,
+   "y": 47.87,
+   "node": "n3107511",
+   "type": "crossing"
+  },
+  {
+   "id": "s1687782605",
+   "x": -399.96,
+   "y": 56.36,
+   "node": "n3107511",
+   "type": "crossing"
+  },
+  {
+   "id": "s1687782607",
+   "x": -409.11,
+   "y": 65.2,
+   "node": "n3107511",
+   "type": "crossing"
+  },
+  {
+   "id": "s21451986",
+   "x": -612.77,
+   "y": 59.37,
+   "node": "n498346",
+   "type": "crossing"
+  },
+  {
+   "id": "s2301396343",
+   "x": -198.22,
+   "y": 51.37,
+   "node": "n551565",
+   "type": "crossing"
+  },
+  {
+   "id": "s2301396344",
+   "x": -242.43,
+   "y": 54.97,
+   "node": "n3107546",
+   "type": "junction"
+  },
+  {
+   "id": "s255122993",
+   "x": 490.54,
+   "y": -34.52,
+   "node": "n255122993",
+   "type": "crossing"
+  },
+  {
+   "id": "s3105890458",
+   "x": -631.02,
+   "y": 42.56,
+   "node": "n498346",
+   "type": "junction"
+  },
+  {
+   "id": "s3105890462",
+   "x": -591.15,
+   "y": 57.41,
+   "node": "n498346",
+   "type": "junction"
+  },
+  {
+   "id": "s3105890466",
+   "x": -657.02,
+   "y": 60.81,
+   "node": "n498346",
+   "type": "junction"
+  },
+  {
+   "id": "s3105890478",
+   "x": -632.53,
+   "y": 78.86,
+   "node": "n498346",
+   "type": "junction"
+  },
+  {
+   "id": "s3107511",
+   "x": -409.08,
+   "y": 56.44,
+   "node": "n3107511",
+   "type": "junction"
+  },
+  {
+   "id": "s3107537",
+   "x": -267.18,
+   "y": 38.62,
+   "node": "n3107537",
+   "type": "crossing"
+  },
+  {
+   "id": "s3307559795",
+   "x": -184.52,
+   "y": 52.43,
+   "node": "n551565",
+   "type": "crossing"
+  },
+  {
+   "id": "s34578619",
+   "x": -604.71,
+   "y": 72.59,
+   "node": "n34578619",
+   "type": "crossing"
+  },
+  {
+   "id": "s3530015216",
+   "x": -274.7,
+   "y": 54.55,
+   "node": "n3107546",
+   "type": "crossing"
+  },
+  {
+   "id": "s3530015219",
+   "x": -269.77,
+   "y": 64.02,
+   "node": "n3107546",
+   "type": "crossing"
+  },
+  {
+   "id": "s3530617213",
+   "x": -165.5,
+   "y": 69.11,
+   "node": "n551565",
+   "type": "crossing"
+  },
+  {
+   "id": "s3530617217",
+   "x": -170,
+   "y": 80.12,
+   "node": "n551565",
+   "type": "crossing"
+  },
+  {
+   "id": "s418810939",
+   "x": -629.21,
+   "y": 47.43,
+   "node": "n498346",
+   "type": "crossing"
+  },
+  {
+   "id": "s4572850442",
+   "x": -600.33,
+   "y": 58.19,
+   "node": "n498346",
+   "type": "crossing"
+  },
+  {
+   "id": "s534437879",
+   "x": -636.78,
+   "y": 73.69,
+   "node": "n498346",
+   "type": "crossing"
+  },
+  {
+   "id": "s5429347520",
+   "x": 686.91,
+   "y": -88.65,
+   "node": "n5429347520",
+   "type": "junction"
+  },
+  {
+   "id": "s5429347532",
+   "x": 627.5,
+   "y": -13.97,
+   "node": "n5429347532",
+   "type": "junction"
+  },
+  {
+   "id": "s551558",
+   "x": 104.88,
+   "y": 70.71,
+   "node": "n551558",
+   "type": "crossing"
+  },
+  {
+   "id": "s553365062",
+   "x": -652.89,
+   "y": 60.84,
+   "node": "n498346",
+   "type": "crossing"
+  },
+  {
+   "id": "s5645845999",
+   "x": -278.32,
+   "y": 54.57,
+   "node": "n3107546",
+   "type": "junction"
+  },
+  {
+   "id": "s5645846000",
+   "x": -269.75,
+   "y": 67.31,
+   "node": "n3107546",
+   "type": "junction"
+  },
+  {
+   "id": "s5645846001",
+   "x": -220.47,
+   "y": 57.46,
+   "node": "n551565",
+   "type": "junction"
+  },
+  {
+   "id": "s5645846002",
+   "x": -168.77,
+   "y": 83.17,
+   "node": "n551565",
+   "type": "junction"
+  },
+  {
+   "id": "s5645846003",
+   "x": -160.21,
+   "y": 70.37,
+   "node": "n551565",
+   "type": "junction"
+  },
+  {
+   "id": "s5645846004",
+   "x": -189.16,
+   "y": 48.8,
+   "node": "n551565",
+   "type": "junction"
+  },
+  {
+   "id": "s5645846005",
+   "x": -199.64,
+   "y": 45.75,
+   "node": "n551565",
+   "type": "junction"
+  }
+ ],
+ "warnings": [
+  {
+   "code": "short_edge",
+   "message": "Kante e498318510_60728640 ist nur 12.23 m lang",
+   "refs": [
+    "e498318510_60728640"
+   ]
+  },
+  {
+   "code": "short_edge",
+   "message": "Kante e60728640_60728643 ist nur 12.77 m lang",
+   "refs": [
+    "e60728640_60728643"
+   ]
+  },
+  {
+   "code": "short_edge",
+   "message": "Kante e60728643_498318495 ist nur 11.86 m lang",
+   "refs": [
+    "e60728643_498318495"
+   ]
+  },
+  {
+   "code": "short_edge",
+   "message": "Kante e498318495_60728645 ist nur 10.33 m lang",
+   "refs": [
+    "e498318495_60728645"
+   ]
+  },
+  {
+   "code": "short_edge",
+   "message": "Kante e60728645_498318511 ist nur 10.69 m lang",
+   "refs": [
+    "e60728645_498318511"
+   ]
+  },
+  {
+   "code": "short_edge",
+   "message": "Kante e498318511_498318510 ist nur 12.02 m lang",
+   "refs": [
+    "e498318511_498318510"
+   ]
+  }
+ ]
+}
