@@ -107,13 +107,17 @@ export function minRadius(pts) {
   return max ? w / max : Infinity;
 }
 
-/** Kürzester Abstand eines Punkts zu einem Linienzug. */
-export function distToLine(p, pts) {
-  let best = pts.length ? dist(p, pts[0]) : Infinity;
+/** Nächster Punkt auf einem Linienzug: Weglänge s bis dorthin und Abstand d. */
+export function project(p, pts) {
+  let best = { s: 0, d: dist(p, pts[0]) }, len = 0;
   for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], dx = pts[i][0] - a[0], dy = pts[i][1] - a[1];
-    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-    best = Math.min(best, dist(p, [a[0] + dx * t, a[1] + dy * t]));
+    const a = pts[i - 1], dx = pts[i][0] - a[0], dy = pts[i][1] - a[1], l = Math.hypot(dx, dy);
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (l * l || 1)));
+    const d = dist(p, [a[0] + dx * t, a[1] + dy * t]);
+    if (d < best.d) best = { s: len + l * t, d };
+    len += l;
   }
   return best;
 }
+
+export const distToLine = (p, pts) => (pts.length ? project(p, pts).d : Infinity);

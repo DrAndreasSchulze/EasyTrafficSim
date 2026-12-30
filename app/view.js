@@ -123,25 +123,38 @@ export class View {
         const end = pointAt(l.pts, l.cum, l.len), a = end.angle;
         const nx = -Math.sin(a) * 1.5, ny = Math.cos(a) * 1.5;
         const give = !e.node.signal && ['yield', 'right_before_left'].includes(e.approach);
-        if (e.node.signal || e.approach !== 'priority') line([[end.x - nx, end.y - ny], [end.x + nx, end.y + ny]], 0.45, '#fff', give ? [0.5, 0.4] : []);
+        if (!e.node.signal && e.approach !== 'priority') line([[end.x - nx, end.y - ny], [end.x + nx, end.y + ny]], 0.45, '#fff', give ? [0.5, 0.4] : []);
         if (k > 2) this.arrows(l);
-        if (e.node.signal) {
-          const states = [...new Map(l.conns.map((c) => [c.turn, sim.signal(c)])).entries()];
-          states.forEach(([turn, st], i) => {
-            const r = Math.max(0.75, 3.2 / k), off = (i - (states.length - 1) / 2) * r * 2.1;
-            const x = end.x + Math.cos(a) * (1 + r) - Math.sin(a) * -off, y = end.y + Math.sin(a) * (1 + r) + Math.cos(a) * -off;
-            g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = SIGNAL[st]; g.fill(); g.lineWidth = r * 0.25; g.strokeStyle = '#16191c'; g.stroke();
-          });
-        }
+        if (e.node.signal) this.signals(sim, l, line);
       }
     }
     g.globalAlpha = 1;
-    if (sel?.type === 'node' && !this.shape) for (const c of rt.nodes.get(sel.id)?.conns ?? []) line(c.pts, Math.max(0.35, 1.5 / k), c.node.signal ? SIGNAL[sim.signal(c)] : ['yield', 'stop'].includes(c.fromEdge.approach) ? '#f2b400' : '#fff');
+    if (sel?.type === 'node' && !this.shape) for (const c of rt.nodes.get(sel.id)?.conns ?? []) line(c.pts, Math.max(0.35, 1.5 / k), c.free ? '#f2b400' : c.node.signal ? SIGNAL[sim.signal(c)] : ['yield', 'stop'].includes(c.fromEdge.approach) ? '#f2b400' : '#fff');
     if (sel?.type === 'edge' && !this.shape) for (const l of rt.edges.get(sel.id)?.lanes ?? []) for (const c of l.conns) line(c.pts, Math.max(0.35, 1.5 / k), '#7fc0ff');
     g.globalAlpha = this.shape ? 0.4 : 1;
     for (const v of sim.vehicles) this.vehicle(v);
     g.globalAlpha = 1;
     if (this.shape) this.handles(line); else this.labels(rt, sel);
+  }
+
+  /** Haltelinien und Ampeln einer Spur, jede dort, wo die Fahrbeziehung wirklich hält. */
+  signals(sim, lane, line) {
+    const { g, scale: k } = this, places = [];
+    for (const c of lane.conns) {
+      if (c.free) continue;
+      const p = stopPoint(c), at = places.find((x) => Math.hypot(x.p.x - p.x, x.p.y - p.y) < 1.5);
+      if (at) at.conns.push(c); else places.push({ p, conns: [c] });
+    }
+    for (const { p, conns } of places) {
+      const a = p.angle, cos = Math.cos(a), sin = Math.sin(a);
+      line([[p.x + sin * 1.5, p.y - cos * 1.5], [p.x - sin * 1.5, p.y + cos * 1.5]], 0.45, '#fff');
+      const states = [...new Map(conns.map((c) => [c.turn, sim.signal(c)])).values()];
+      states.forEach((st, i) => {
+        const r = Math.max(0.75, 3.2 / k), off = (i - (states.length - 1) / 2) * r * 2.1;
+        g.beginPath(); g.arc(p.x + cos * (1 + r) + sin * off, p.y + sin * (1 + r) - cos * off, r, 0, 7);
+        g.fillStyle = SIGNAL[st]; g.fill(); g.lineWidth = r * 0.25; g.strokeStyle = '#16191c'; g.stroke();
+      });
+    }
   }
 
   /** Hintergrundkarte aus OpenStreetMap-Daten. Flächen einmal je Art zusammengefasst, damit das Zeichnen schnell bleibt. */
@@ -168,8 +181,11 @@ export class View {
   /** Griffe für den Verlauf: volle Punkte verschieben, kleine Punkte fügen einen neuen Punkt ein. */
   handles(line) {
     const { g, shape: s, drag } = this, k = this.scale;
-    line(s.line, Math.max(0.5, 3 / k), '#14508f');
-    if (drag) {
+    if (s.stops) {
+      for (const pts of s.lines) line(pts, Math.max(0.3, 1.5 / k), '#14508f');
+      if (drag) line([s.points[drag.index], drag.at], Math.max(0.3, 2 / k), '#d9480f', [6 / k, 4 / k]);
+    } else line(s.line, Math.max(0.5, 3 / k), '#14508f');
+    if (drag && !s.stops) {
       const pts = s.points.slice();
       pts.splice(drag.index, drag.add ? 0 : 1, drag.at);
       line(pts, Math.max(0.4, 2 / k), '#d9480f', [6 / k, 4 / k]);
@@ -235,6 +251,26 @@ export class View {
       g.fillStyle = on ? '#fff' : '#16191c'; g.fillText(text, x, y + 1);
     }
   }
+}
+
+/** Haltelinie einer Verbindung als Punkt mit Richtung. */
+export function stopPoint(c) {
+  return c.stopAt > 0 ? pointAt(c.pts, c.cum, c.stopAt) : pointAt(c.from.pts, c.from.cum, c.from.len + c.stopAt);
+}
+
+/** Ampelstandorte eines Knotens: Verbindungen, die an derselben Ampel halten, gehören zusammen. */
+export function lamps(node) {
+  const groups = new Map();
+  for (const c of node.conns) {
+    if (c.free) continue;
+    const key = c.stop ? c.stop.join() : c.fromEdge.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(c);
+  }
+  return [...groups.values()].map((conns) => {
+    const pts = conns.map(stopPoint), mean = (f) => pts.reduce((s, p) => s + f(p), 0) / pts.length;
+    return { conns, at: [mean((p) => p.x), mean((p) => p.y)] };
+  });
 }
 
 export function nodeName(rt, n) {

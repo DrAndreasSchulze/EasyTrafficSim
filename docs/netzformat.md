@@ -52,6 +52,8 @@ Erlaubte Fahrbeziehung von einer Spur zu einer Spur: `id`, `from`, `fromLane`, `
 
 `path` ist nur an zusammengefassten Kreuzungen gesetzt: der Verlauf der Spur auf den OSM-Wegen zwischen Haltelinie und Ausfahrt als Liste von Punkten `[x, y]` in Metern. Ecken rundet die Simulation ab. Fehlt `path` oder ist die Liste leer, verbindet ein einfacher Bogen die beiden Spuren.
 
+`stop` ist der Ampelstandort `[x, y]`, an dem diese Verbindung hält: die erste Ampel auf ihrem Weg, bei Fußgängerfurten 3 m davor. Er darf vor oder hinter dem Ende der Spur liegen, die Simulation nimmt die nächste Stelle auf dem Fahrweg. Fehlt er, wird am Ende der Spur gehalten. `signal: false` heißt: Auf diesem Weg steht keine Ampel, zum Beispiel bei freien Abbiegern. Beide Felder zählen nur an Knoten mit Ampel.
+
 ## `signals`
 
 Einzelne Ampelstandorte aus OSM: `id`, `x`, `y`, `node`, `type` (`junction` oder `crossing`).

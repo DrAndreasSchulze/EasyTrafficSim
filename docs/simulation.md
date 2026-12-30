@@ -12,6 +12,7 @@ Unter dem Netz liegt eine Hintergrundkarte aus denselben OpenStreetMap-Daten (`d
 
 - **Straße:** Straße anklicken, „Straßenverlauf bearbeiten“, Punkte ziehen. Gegenrichtung und angrenzende Straßen am selben Punkt gehen mit.
 - **Kreuzung:** Kreuzung anklicken, unter „Fahrwege durch die Kreuzung“ einen Weg wählen und ziehen. „Einfacher Bogen“ verwirft alle Punkte.
+- **Ampeln:** Kreuzung anklicken, „Ampeln verschieben“, dann die Ampel ziehen. Die Haltelinie rückt an die nächste Stelle auf dem Fahrweg. Dort lässt sich auch einstellen, welche Abbieger ohne Ampel fahren und Vorfahrt gewähren.
 - Kleine Punkte setzen beim Ziehen einen neuen. Entf oder „Punkt entfernen“ löscht den gewählten.
 
 Die Änderungen stehen in der gespeicherten Datei und gehen mit „Rückgängig“ zurück. Die Hintergrundkarte zeigt, was in OpenStreetMap steht, nicht unbedingt die Wirklichkeit.
@@ -22,6 +23,7 @@ Die Änderungen stehen in der gespeicherten Datei und gehen mit „Rückgängig�
 - Pkw 4,5 m, Lkw 10 m. Ankünfte sind zufällig (Poisson) mit festem Startwert.
 - Fahrzeuge wählen den schnellsten Weg bei freier Fahrt und ordnen sich rechtzeitig auf passende Spuren ein. Wer 15 s auf der falschen Spur feststeckt, fährt anders weiter und wird gezählt (`rerouted`).
 - Kreuzende und zusammenlaufende Wege werden aus der Geometrie berechnet. Dort gelten Ampel, Vorfahrt, Stopp, Rechts vor links und der Vorrang des Gegenverkehrs beim Linksabbiegen.
+- Jede Fahrbeziehung hält an ihrer eigenen Haltelinie. Liegt sie erst hinter dem Spurende, stehen Wartende schon auf dem Weg durch die Kreuzung. Mündet eine Nebenstraße vor derselben Ampel ein, gilt für sie das Signal der Hauptzufahrt.
 - Niemand fährt in eine Kreuzung, hinter der kein Platz ist, und niemand in einen vollen Kreisverkehr.
 - Sättigungsverkehrsstärke im Test: 1750 bis 2150 Pkw je Stunde Grün.
 

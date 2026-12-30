@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Simulation, measure, DT } from '../src/sim/simulation.js';
 import { compile, validate } from '../src/sim/network.js';
+import { pointAt } from '../src/sim/geometry.js';
 import { cycleLength, signalState } from '../src/sim/signals.js';
 import * as edit from '../src/sim/edit.js';
 
@@ -15,7 +16,11 @@ function collisions(sim) {
   sim.index();
   for (const p of sim.paths()) for (let i = 1; i < p.occ.length; i++) if (p.occ[i].s - p.occ[i].v.length < p.occ[i - 1].s - 0.1) n++;
   for (const c of sim.rt.conns.values()) for (const k of c.conflicts) for (const a of c.occ) for (const b of k.other.occ) {
-    if (a.v.id < b.v.id && a.s > k.in && a.s - a.v.length < k.out && b.s > k.otherIn && b.s - b.v.length < k.otherOut) n++;
+    if (a.v.id < b.v.id && a.s > k.in && a.s - a.v.length < k.out && b.s > k.otherIn && b.s - b.v.length < k.otherOut) {
+      // Nach dem Zusammenlaufen fahren beide auf derselben Linie: erst ein Überdecken zählt.
+      const p = a.s - k.in, q = b.s - k.otherIn;
+      if (!k.merge || Math.min(p, q) - Math.max(p - a.v.length, q - b.v.length) > 0.5) n++;
+    }
   }
   return n;
 }
@@ -215,9 +220,44 @@ test('Kreuzungswege: verschieben, zurücksetzen und bei Spuränderung behalten',
 });
 
 test('gespeicherte Netze ohne Kreuzungswege werden ergänzt, bearbeitete bleiben', () => {
-  const { net } = real(), old = structuredClone(net);
-  for (const c of old.connections) delete c.path;
-  assert.equal(edit.adoptPaths(old, net), true);
-  assert.deepEqual(old.connections.map((c) => c.path), net.connections.map((c) => c.path));
-  assert.equal(edit.adoptPaths(old, net), false);
+  const { net, scenario } = real(), fresh = { network: net, scenario }, old = structuredClone(fresh);
+  for (const c of old.network.connections) { delete c.path; delete c.stop; delete c.signal; }
+  assert.equal(edit.adoptImport(old, fresh), true);
+  assert.deepEqual(old, fresh);
+  assert.equal(edit.adoptImport(old, fresh), false);
+});
+
+test('Ampeln stehen an der Höhenrandstraße dort, wo OpenStreetMap sie einträgt', () => {
+  const rt = compile(real().net), n = rt.nodes.get('n551565');
+  const at = (c) => pointAt(c.pts, c.cum, c.stopAt);
+  const of = (from, to) => n.conns.filter((c) => c.fromEdge.id === from && c.toEdge.id === to);
+  const near = (list, x, y) => { assert.ok(list.length); for (const c of list) assert.ok(Math.hypot(at(c).x - x, at(c).y - y) < 4, `${c.id} ${at(c).x} ${at(c).y}`); };
+  near(of('e2301396339_551565', 'e5645846001_2301396344'), -199.6, 45.8);
+  near(of('e2301396339_551565', 'e2301396345_30165636'), -189.2, 48.8);
+  near(of('e30165636_2301396345', 'e5645846001_2301396344'), -160.2, 70.4);
+  // Die Rampe im Nordosten umgeht die Ampel.
+  assert.ok(of('e30165636_2301396345', 'e3530617219_13619704782').every((c) => c.free));
+  // Der Spitalackerweg mündet vor derselben Ampel ein und bekommt deren Signal.
+  assert.equal(of('e255126872_551565', 'e2301396345_30165636')[0].lead, 'e2301396339_551565>e2301396345_30165636');
+});
+
+test('Fahrzeuge halten an einer Haltelinie hinter und vor dem Spurende', () => {
+  for (const [stop, x] of [[[6, -1.6], 6], [[-25, -1.6], -25]]) {
+    const net = cross('signal'), sc = { truckShare: 0, ...demand({ w: 400, s: 0, o: 0, n: 0 }, { o: 1, w: 0, s: 0, n: 0 }), signals: { k: { offset: 0, yellow: 3, allRed: 2, phases: [{ green: 5, movements: [] }, { green: 5, movements: [] }] } } };
+    const c = [...compile(net).conns.values()].find((q) => q.movement === 'w_k>k_o');
+    edit.setStop(net, [c.id], stop);
+    const sim = new Simulation(net, sc).run(120); sim.index();
+    const first = Math.max(...sim.vehicles.map((v) => pointAt(v.path.pts, v.path.cum, v.s).x));
+    assert.ok(first < x + 0.1 && first > x - 2.5, `erstes Fahrzeug bei ${first}, Linie bei ${x}`);
+    assert.equal(sim.vehicles.filter((v) => v.path.toEdge?.id === 'k_o' && v.s > v.path.stopAt && v.path.stopAt > 0).length, 0);
+  }
+});
+
+test('Fahrbeziehung ohne Ampel fährt bei Rot und verliert ihre Phase', () => {
+  const { net, scenario } = real(), sim = new Simulation(net, scenario);
+  const [a, b] = ['e30165636_2301396345', 'e5645846001_2301396344'], m = `${a}>${b}`;
+  const has = () => sim.scenario.signals.n551565.phases.some((p) => p.movements.includes(m));
+  assert.ok(has());
+  edit.setFree(net, sim.scenario, a, b, true); sim.load(net, sim.scenario); assert.ok(!has());
+  edit.setFree(net, sim.scenario, a, b, false); sim.load(net, sim.scenario); assert.ok(has());
 });

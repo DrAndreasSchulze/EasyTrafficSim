@@ -6,7 +6,7 @@ import { cycleLength, phaseAt, phaseConflicts } from '../src/sim/signals.js';
 import { toCsv } from '../src/sim/metrics.js';
 import { pointAt, turnAngle } from '../src/sim/geometry.js';
 import * as edit from '../src/sim/edit.js';
-import { View, nodeName } from './view.js';
+import { View, lamps, nodeName } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -55,6 +55,13 @@ async function background() {
 function updateShape() {
   view.shape = null;
   if (!shape) return;
+  if (shape.type === 'stops') {
+    const n = sim.rt.nodes.get(shape.id);
+    if (!n?.signal) { shape = null; return; }
+    const handles = lamps(n).map((l, index) => ({ p: l.at, index, conns: l.conns.map((c) => c.id) }));
+    view.shape = { stops: true, lines: n.conns.map((c) => c.pts), handles, points: handles.map((h) => h.p), selected: null };
+    return;
+  }
   let points, line, fixed = false;
   if (shape.type === 'road') {
     const e = net.edges.find((x) => x.id === shape.id);
@@ -74,6 +81,7 @@ function updateShape() {
 /** Griff losgelassen: verschieben, neuen Punkt setzen oder (ohne Bewegung) Punkt auswählen. */
 function dropHandle(h, at) {
   if (!shape) return;
+  if (shape.type === 'stops') { if (at) change('Ampel verschoben', () => edit.setStop(net, h.conns, at), { network: true }); return; }
   if (!at) { shape.selected = h.add || shape.selected === h.index ? null : h.index; panel(); return; }
   const s = shape;
   change('Verlauf', () => {
@@ -94,6 +102,14 @@ function removePoint() {
 const canRemove = () => shape?.selected != null && (shape.type === 'path' || (shape.selected > 0 && shape.selected < view.shape.points.length - 1));
 
 function shapePanel() {
+  if (shape.type === 'stops') {
+    const n = sim.rt.nodes.get(shape.id), moves = [...new Map(n.conns.map((c) => [c.movement, c])).values()];
+    return `<h2 style="margin-top:14px">Ampeln verschieben</h2><p>${esc(nodeName(sim.rt, n))}</p>
+    <p class="soft">Ampel auf der Karte ziehen. Die Haltelinie rückt an die nächste Stelle auf dem Fahrweg.</p>
+    <div class="group"><button id="shapeDone" class="main">Fertig</button></div>
+    <h3>Fährt ohne Ampel</h3><p class="soft">Zum Beispiel freie Rechtsabbieger. Sie gewähren Vorfahrt.</p>
+    <div class="chips">${moves.map((c) => `<button class="tog" data-free="${esc(c.movement)}" aria-pressed="${c.free}">${esc(movementName(c.movement))}</button>`).join('')}</div>`;
+  }
   const road = shape.type === 'road', c = !road && sim.rt.conns.get(shape.id);
   return `<h2 style="margin-top:14px">Verlauf bearbeiten</h2><p>${esc(road ? approachName(sim.rt.edges.get(shape.id)) : connName(c))}</p>
   <p class="soft">Große Punkte ziehen verschiebt den Verlauf. Ein kleiner Punkt setzt beim Ziehen einen neuen. ${road ? 'Gegenrichtung und angrenzende Straßen gehen mit.' : 'Ohne Punkte fährt der Verkehr einen einfachen Bogen.'}</p>
@@ -155,7 +171,7 @@ function nodePanel(n) {
     }).join('');
     const never = n.movements.filter((m) => !p.phases.some((f) => f.movements.includes(m)));
     if (never.length) h += `<p class="warn">Bekommt nie Grün: ${never.map((m) => esc(movementName(m))).join('; ')}</p>`;
-    h += `<button id="addPhase">Phase hinzufügen</button>
+    h += `<div class="group"><button id="addPhase">Phase hinzufügen</button><button id="stops">Ampeln verschieben</button></div>
     <div class="row" style="margin-top:12px"><label for="offset">Versatz zum Nachbarn (s)</label><input type="number" id="offset" min="0" max="300" value="${p.offset ?? 0}"></div>
     <div class="row"><label for="yellow">Gelb (s)</label><input type="number" id="yellow" min="1" max="6" value="${p.yellow}"></div>
     <div class="row"><label for="allRed">Alle rot zwischen den Phasen (s)</label><input type="number" id="allRed" min="0" max="10" value="${p.allRed}"></div>`;
@@ -273,6 +289,8 @@ function events() {
     const d = b.dataset, node = sel?.id, p = scenario.signals[node];
     if (b.id === 'run') measureRun();
     else if (b.id === 'road') { shape = { type: 'road', id: sel.id, selected: null }; panel(); }
+    else if (b.id === 'stops') { shape = { type: 'stops', id: sel.id, selected: null }; panel(); $('panel').scrollTop = 0; }
+    else if (d.free) { const [a, t] = d.free.split('>'); change('Ohne Ampel', () => edit.setFree(net, scenario, a, t, b.getAttribute('aria-pressed') !== 'true'), { network: true }); }
     else if (b.id === 'shapeDone') { shape = null; panel(); }
     else if (b.id === 'removePoint') removePoint();
     else if (b.id === 'clearPath') change('Einfacher Bogen', () => edit.setPath(net, shape.id, []), { network: true });
@@ -359,7 +377,7 @@ view = new View($('canvas'), (s) => { if (shape) return; sel = s; if (s) tab = '
 let start = null;
 try { start = parse(JSON.parse(localStorage.getItem(KEY))); } catch { /* nichts Brauchbares gespeichert */ }
 const first = await example();
-if (start && edit.adoptPaths(start.network, first.network)) start.scenario ??= first.scenario;
+if (start) edit.adoptImport(start, first);
 open(start ?? first);
 if (!start) { // zum Einstieg gleich eine Ampelkreuzung zeigen
   const busiest = [...sim.rt.nodes.values()].filter((n) => n.signal && !n.joint).sort((a, b) => b.conns.length - a.conns.length)[0];

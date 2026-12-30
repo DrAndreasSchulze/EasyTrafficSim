@@ -51,7 +51,7 @@ export class Simulation {
         v.path = path;
         v.s = Math.min(path.len, (v.s * path.len) / old);
         v.trail = [];
-        v.granted = null;
+        v.granted = null; v.cleared = null;
         v.plan = new Map();
         const from = path.kind === 'lane' ? path.edge : path.toEdge;
         const route = this.route(from, v.dest);
@@ -105,7 +105,7 @@ export class Simulation {
 
   signal(conn) {
     const p = conn.node.signal && this.scenario.signals[conn.node.id];
-    return p ? signalState(p, conn.movement, this.time) : 'green';
+    return p && !conn.free ? signalState(p, conn.lead, this.time) : 'green';
   }
 
   // ---- Nachfrage ----
@@ -161,7 +161,7 @@ export class Simulation {
     const lead = best.occ[0];
     const real = lead ? lead.s - lead.v.length : Infinity;
     Object.assign(v, {
-      path: best, s: 0, trail: [], ri: 0, plan: new Map(), lateral: 0, cool: 0, stuck: 0, stopped: false, blocked: null, granted: null,
+      path: best, s: 0, trail: [], ri: 0, plan: new Map(), lateral: 0, cool: 0, stuck: 0, stopped: false, blocked: null, granted: null, cleared: null,
       speed: Math.min(edge.vmax, lead ? lead.v.speed + Math.max(0, real - P.gap) * 0.4 : Infinity),
     });
     v.free += edge.freeTime; v.segFree += edge.freeTime;
@@ -223,16 +223,32 @@ export class Simulation {
     const chain = [{ path: v.path, off: -v.s }];
     let ri = v.ri, p = v.path, off = -v.s;
     v.end = null;
+    /** Hält die Ampel von c das Fahrzeug an ihrer Haltelinie auf? */
+    const red = (c, at) => {
+      let d = at + c.stopAt;
+      // Wer die Linie überfahren hat, aber noch vor der Kreuzung steht, fährt bei Rot nicht mehr hinein.
+      if (d <= 0 && at > 0 && v.speed < 3) d = at;
+      if (d <= 0) return false;
+      const sig = this.signal(c), need = (v.speed * v.speed) / (2 * Math.max(d - 0.5, 0.1));
+      if (!(sig === 'red' || sig === 'redyellow' ? need < 8 : sig === 'yellow' && need < 3)) return false;
+      v.end = { dist: d, signal: true };
+      return true;
+    };
+    if (p.kind === 'conn' && p.stopAt > v.s) {
+      const stop = red(p, off);
+      p.approaching.push({ v, off, red: stop });
+      if (stop) { v.chain = chain; return; }
+    }
     while (off + p.len < LOOKAHEAD) {
       off += p.len;
       if (p.kind === 'conn') { p = p.to; ri++; } else {
         const c = this.nextConn(v, p, ri);
         if (c === undefined) break;
         if (c === null) { v.end = { dist: off, wrongLane: true }; break; }
-        const sig = this.signal(c);
-        const need = (v.speed * v.speed) / (2 * Math.max(off - 0.5, 0.1));
-        if (sig === 'red' || sig === 'redyellow' ? need < 8 : sig === 'yellow' && need < 3) { v.end = { dist: off, signal: true }; break; }
-        c.approaching.push({ v, off });
+        const stop = red(c, off);
+        if (stop && c.stopAt <= 0) break;
+        c.approaching.push({ v, off, red: stop });
+        if (stop) { chain.push({ path: c, off }); break; }
         p = c;
       }
       chain.push({ path: p, off });
@@ -246,41 +262,45 @@ export class Simulation {
   mustWait(v, c, off, k) {
     const dIn = off + k.in - 1;
     const tIn = timeTo(dIn, v.speed, c.vmax, v.accel);
-    const d = k.other;
+    const d = k.other, line = off + k.line; // Abstand zur maßgeblichen Haltelinie
+    const goes = (u) => (k.otherLine ? u.cleared === d : u.granted === d);
     // Beim Einfädeln genügt eine Lücke, beim Kreuzen muss das ganze Fahrzeug durch sein.
     const tOut = d.to === c.to ? tIn + 1.2 : timeTo(off + k.out + v.length + 1, v.speed, c.vmax, v.accel);
     // Fahrzeuge in der Kreuzung und solche, die fest zugesagt einfahren
-    const inside = [...d.occ, ...d.approaching.filter((x) => x.v.granted === d && x.off > 0).map((x) => ({ v: x.v, s: -x.off }))];
+    const inside = [...d.occ.filter((o) => o.s >= k.otherLine || goes(o.v)), ...d.approaching.filter((x) => goes(x.v) && x.off > 0).map((x) => ({ v: x.v, s: -x.off }))];
     for (const o of inside) {
       const u = o.v;
       if (u === v || o.s - u.length > k.otherOut) continue;
       const toIn = k.otherIn - o.s;
+      if (k.merge && o.s - u.length > k.otherIn && k.in + o.s - k.otherIn > -off) continue; // schon davor, wird als Vordermann behandelt
+      if (k.merge && -off - v.length > k.in) return false; // selbst schon davor
       if (toIn > 0) {
         // Vorgezogene Linksabbieger warten vor der Konfliktfläche und lassen den Gegenverkehr durch.
         const wait = d.pullAt - o.s;
         if (k.hasPriority && d.pullAt && wait > 0.5 && wait > (u.speed * u.speed) / (2 * P.brake)) continue;
         // Beide schon in der Kreuzung: wer der Konfliktfläche näher ist, fährt.
-        if (off <= 0 && !(k.yields && c.pullAt) && (toIn > dIn + 1 || (toIn === dIn + 1 && u.id > v.id))) continue;
+        if (line <= 0 && !(k.yields && c.pullAt) && (toIn > dIn + 1 || (toIn === dIn + 1 && u.id > v.id))) continue;
       }
       const leaves = timeTo(k.otherOut + u.length - o.s, u.speed, d.vmax, u.accel * 0.7);
       if (u.speed < 1 || leaves > tIn - 0.4 || this.tailStays(u, d, o.s, k.otherOut)) return true;
     }
-    if (off <= 0 && !(k.yields && c.pullAt && off + c.pullAt > 0.3)) return false; // drin heißt: nicht mehr warten, sondern räumen
+    if (line <= 0 && !(k.yields && c.pullAt && off + c.pullAt > 0.3)) return false; // drin heißt: nicht mehr warten, sondern räumen
     const sameEdge = c.fromEdge === d.fromEdge;
-    const equal = !k.yields && !k.hasPriority && (sameEdge || !c.node.signal);
+    const equal = !k.yields && !k.hasPriority && (sameEdge || !k.signal);
     if (!k.yields && !equal) return false;
-    const margin = c.node.signal ? 0.8 : 1.6;
+    const margin = k.signal ? 0.8 : 1.6;
     for (const a of d.approaching) {
       const u = a.v;
-      if (u === v || a.off <= 0) continue;
-      if (equal && (a.off > off || (a.off === off && u.id > v.id))) continue; // gleichrangig: wer näher ist, fährt zuerst
+      const theirs = a.off + k.otherLine;
+      if (u === v || theirs <= 0 || (a.red && k.otherLine)) continue;
+      if (equal && (theirs > line || (theirs === line && u.id > v.id))) continue; // gleichrangig: wer näher ist, fährt zuerst
       if (u.blocked === d && u.speed < 2) continue;
-      if (u.speed < 1 && a.off > 6) continue; // steht selbst noch in der Schlange
+      if (u.speed < 1 && theirs > 6) continue; // steht selbst noch in der Schlange
       const uIn = timeTo(a.off + k.otherIn, u.speed, Math.max(d.vmax, u.speed), u.accel);
       const uOut = timeTo(a.off + k.otherOut + u.length, u.speed, d.vmax, u.accel);
       if (uIn < tOut + margin && uOut > tIn - 0.5) {
         // Rechts-vor-links ohne Ende: wer am längsten steht, fährt.
-        if (!c.node.signal && c.fromEdge.approach !== 'yield' && c.fromEdge.approach !== 'stop' && u.speed < 0.5 && v.stuck > 3 && v.stuck > u.stuck) continue;
+        if (!k.signal && c.fromEdge.approach !== 'yield' && c.fromEdge.approach !== 'stop' && u.speed < 0.5 && v.stuck > 3 && v.stuck > u.stuck) continue;
         return true;
       }
     }
@@ -311,7 +331,7 @@ export class Simulation {
     let need = own;
     const front = v.path === c ? v.s : -1; // wer hinter v fährt, zählt nicht
     for (const o of c.occ) if (o.v.path === c && o.s > front && o.v !== v) need += o.v.length + P.gap;
-    for (const k of c.conflicts) if (k.other.to === c.to) for (const o of k.other.occ) if (o.v.path === k.other && (!strict || o.s > k.otherIn)) need += o.v.length + P.gap;
+    for (const k of c.conflicts) if (k.other.to === c.to) for (const o of k.other.occ) if (o.v.path === k.other && o.s >= Math.max(0, k.other.stopAt) && (!strict || o.s > k.otherIn)) need += o.v.length + P.gap;
     const ring = c.toEdge.ring;
     if (ring) { // in einen vollen Kreisverkehr fährt niemand mehr ein
       const inside = new Set(ring.paths.flatMap((p) => p.occ.map((o) => o.v)));
@@ -354,6 +374,16 @@ export class Simulation {
     for (const { path, off } of v.chain) {
       let lead = null;
       for (const o of path.occ) if (o.v !== v && (path !== v.path || o.s > v.s || (o.s === v.s && o.v.id < v.id))) { lead = o; break; }
+      // Beim Abbiegen aus derselben Spur: Vordermann auf dem gemeinsamen Stück
+      for (const { conn, share } of path.siblings ?? []) for (const o of conn.occ) {
+        if (o.v === v || o.s <= -off || o.s - o.v.length > share || (path !== v.path && o.v.path === v.path)) continue;
+        if (!lead || o.s - o.v.length < lead.s - lead.v.length) lead = o;
+      }
+      for (const k of path.conflicts ?? []) if (k.merge) for (const o of k.other.occ) {
+        const s = k.in + o.s - k.otherIn; // auf den eigenen Weg umgerechnet
+        if (o.v === v || o.s - o.v.length <= k.otherIn || o.s - o.v.length > k.otherOut || s <= -off) continue;
+        if (!lead || s - o.v.length < lead.s - lead.v.length) lead = { v: o.v, s };
+      }
       if (lead) {
         ahead = off + lead.s - lead.v.length;
         acc = Math.min(acc, follow(ahead, v.speed - lead.v.speed, limit));
@@ -372,10 +402,10 @@ export class Simulation {
       if (off > ahead || off > stop) break;
       if (c.kind !== 'conn') continue;
       const brakeable = (x) => (v.speed * v.speed) / (2 * Math.max(x - 0.3, 0.05)) <= P.hardBrake;
-      const before = stop;
-      if (off > 0 && brakeable(off)) {
-        if (c.fromEdge.approach === 'stop' && !c.node.signal && !v.stopped) stop = Math.min(stop, off);
-        if (this.noRoom(v, c)) stop = Math.min(stop, off);
+      const before = stop, line = off + Math.max(0, c.stopAt); // Haltelinie
+      if (line > 0 && brakeable(line)) {
+        if (off > 0 && c.fromEdge.approach === 'stop' && !c.node.signal && !v.stopped) stop = Math.min(stop, off);
+        if (this.noRoom(v, c)) stop = Math.min(stop, line);
       }
       // Vorgezogene Linksabbieger räumen erst, wenn sie ganz aus der Kreuzung herauskommen.
       const pull = off + c.pullAt - 1;
@@ -383,12 +413,16 @@ export class Simulation {
       for (const k of c.conflicts) {
         if (off <= 0 && off + k.in <= 0.3) continue; // schon in der Konfliktfläche
         // Linksabbieger ziehen an Ampeln bis vor die erste Konfliktfläche in die Kreuzung vor.
-        const at = off > 0 && !(c.pullAt && k.yields) ? off : off + (k.yields && c.pullAt ? c.pullAt : k.in) - 1;
+        const wait = off + k.line;
+        const at = wait > 0 && !(c.pullAt && k.yields && (k.line || c.stopAt <= 0)) ? wait : off + (k.yields && c.pullAt ? c.pullAt : k.in) - 1;
         if (at < stop && brakeable(at) && this.mustWait(v, c, off, k)) stop = at;
       }
       if (stop < before) v.blocked = c;
+      if (line > 0 && c.stopAt > 0) {
+        if (stop <= line) { if (v.cleared === c) v.cleared = null; } else if (line < 2 || !brakeable(line + 1)) v.cleared = c;
+      }
       if (off > 0) {
-        if (stop < Infinity) { if (v.granted === c) v.granted = null; } else if (off < 2 || !brakeable(off + 1)) v.granted = c;
+        if (c.stopAt > 0 ? stop <= off : stop < Infinity) { if (v.granted === c) v.granted = null; } else if (off < 2 || !brakeable(off + 1)) v.granted = c;
       }
     }
     if (stop < Infinity) acc = Math.min(acc, follow(stop + P.gap - 0.5, v.speed, limit));
@@ -448,6 +482,7 @@ export class Simulation {
     const gone = new Set();
     for (const v of this.vehicles) {
       const a = Math.max(-8, v.acc), nv = Math.max(0, v.speed + a * DT);
+      const from = v.s;
       v.s += ((v.speed + nv) / 2) * DT;
       v.speed = nv;
       v.braking = a < -0.6;
@@ -455,6 +490,8 @@ export class Simulation {
       v.stuck = nv < 0.5 ? v.stuck + DT : 0;
       if (nv < QUEUE_SPEED) { v.wait += DT; v.segWait += DT; }
       if (nv < 0.3 && v.lineDist < 3) v.stopped = true;
+      const c0 = v.path;
+      if (c0.kind === 'conn' && c0.stopAt > 0 && from < c0.stopAt && v.s >= c0.stopAt) this.crossLine(v, c0);
       while (v.s >= v.path.len) if (!this.advance(v)) { gone.add(v); break; }
       if (v.end?.wrongLane && v.end.dist < 6 && v.stuck > 15) this.reroute(v);
     }
@@ -476,17 +513,21 @@ export class Simulation {
         return false;
       }
       if (c === null) { v.s = p.len - 0.01; v.speed = 0; return true; }
-      if (!c.node.joint || c.node.signal) {
-        this.metrics.pass(p.edge, p.index, c.movement, Math.max(0, this.time - v.segT0 - v.segFree), v.segWait);
-        this.metrics.arrive(v.route, v.ri + 1);
-        v.segT0 = this.time; v.segFree = 0; v.segWait = 0;
-      }
+      if ((!c.node.joint || c.node.signal) && c.stopAt <= 0) this.crossLine(v, c);
       v.free += c.len / c.vmax; v.segFree += c.len / c.vmax;
-      v.path = c; v.stopped = false;
+      v.path = c; v.stopped = false; v.cleared = v.cleared === c ? c : null;
     }
     v.trail.unshift(p);
     v.s -= p.len;
     return true;
+  }
+
+  /** Fahrzeug überfährt die Haltelinie von c: Wartezeit dieser Zufahrt abschließen. */
+  crossLine(v, c) {
+    const rest = c.stopAt > 0 ? (c.len - c.stopAt) / c.vmax : 0; // freie Fahrzeit hinter der Linie zählt zum nächsten Abschnitt
+    this.metrics.pass(c.fromEdge, c.from.index, c.movement, Math.max(0, this.time - v.segT0 - v.segFree + rest), v.segWait);
+    this.metrics.arrive(v.route, v.ri + 1);
+    v.segT0 = this.time; v.segFree = rest; v.segWait = 0;
   }
 
   /** Wer dauerhaft auf der falschen Spur steht, fährt dorthin weiter, wohin die Spur führt. */

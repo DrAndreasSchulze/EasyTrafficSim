@@ -10,7 +10,7 @@ const UTURN_SAME_STREET = 120; // Rückkehr auf dieselbe Straße, z. B. um eine 
 
 const isUturn = (m, edge) => Math.abs(m.angle) >= (edge.name && m.to.name === edge.name ? UTURN_SAME_STREET : UTURN);
 
-export function connectNode({ node, inEdges, outEdges, inner, rules, warn, xy, wayById }) {
+export function connectNode({ node, inEdges, outEdges, inner, rules, warn, xy, wayById, lampAt }) {
   const result = [];
   for (const edge of inEdges) {
     const exits = reachableExits(edge, outEdges, inner, rules, xy);
@@ -25,7 +25,8 @@ export function connectNode({ node, inEdges, outEdges, inner, rules, warn, xy, w
     moves.sort((a, b) => a.angle - b.angle); // rechts zuerst
     for (const c of assignLanes(edge, moves, node, warn)) {
       result.push({ id: `${edge.id}.${c.fromLane}>${c.to.id}.${c.toLane}`, from: edge.id, fromLane: c.fromLane, to: c.to.id, toLane: c.toLane, turn: c.turn,
-        ...pathThrough(moves.find((m) => m.to === c.to)?.links, edge.lanes, c.to.lanes, c, xy, wayById), estimated: c.estimated ? ['fromLane'] : [] });
+        ...pathThrough(moves.find((m) => m.to === c.to)?.links, edge.lanes, c.to.lanes, c, xy, wayById),
+        ...(lampAt ? stopFor(edge, moves.find((m) => m.to === c.to)?.links ?? [], xy, lampAt) : {}), estimated: c.estimated ? ['fromLane'] : [] });
     }
   }
   return result;
@@ -50,6 +51,40 @@ function reachableExits(edge, outEdges, inner, rules, xy) {
   };
   visit(edge.raw.to, [{ way: edge.raw.wayIn, node: edge.raw.to }], new Set([edge.raw.to]), [], 0);
   return found;
+}
+
+const CROSSING_GAP = 3; // Haltelinie vor einer Fußgängerfurt (m)
+const CROSSING_REACH = 25; // eine Furt weiter hinten gehört zur Ausfahrt
+
+/**
+ * Wo hält diese Fahrbeziehung? Maßgeblich ist der erste Ampelstandort auf ihrem Weg.
+ * stop fehlt: am Ende der Spur. signal: false: auf diesem Weg steht keine Ampel, zum Beispiel an freien Abbiegern.
+ */
+function stopFor(edge, links, xy, lampAt) {
+  const before = edge.geometry, route = [{ n: edge.raw.to, way: edge.raw.wayIn, prev: edge.raw.nodes.at(-2) }];
+  for (const link of links) link.steps.forEach((way, i) => route.push({ n: link.nodes[i + 1], way, prev: link.nodes[i] }));
+  const pts = [...before, ...route.slice(1).map((r) => xy.get(r.n))];
+  let dist = 0;
+  for (const [i, r] of route.entries()) {
+    const j = before.length - 1 + i;
+    if (i) dist += lineLength([pts[j - 1], pts[j]]);
+    const type = lampAt(r.n, r.way, r.prev);
+    if (type === 'center') return {};
+    if (type === 'junction') return { stop: pts[j].map(round) };
+    if (type === 'crossing' && dist < CROSSING_REACH) return { stop: back(pts.slice(0, j + 1), CROSSING_GAP) };
+  }
+  return { signal: false };
+}
+const round = (x) => Math.round(x * 100) / 100;
+
+/** Punkt d Meter vor dem Ende eines Linienzugs. */
+function back(pts, d) {
+  for (let i = pts.length - 1; i > 0; i--) {
+    const l = lineLength([pts[i - 1], pts[i]]);
+    if (l >= d) return pts[i].map((x, k) => round(x + ((pts[i - 1][k] - x) * d) / l));
+    d -= l;
+  }
+  return pts[0].map(round);
 }
 
 /** Verlauf einer Spur auf den OSM-Wegen innerhalb einer zusammengefassten Kreuzung. */
