@@ -44,7 +44,7 @@ try {
   if (v.background) {
     const pts = net.edges.flatMap((e) => e.geometry), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const box = { minX: Math.min(...xs) - 80, maxX: Math.max(...xs) + 80, minY: Math.min(...ys) - 80, maxY: Math.max(...ys) + 80 };
-    await save(v.background, `${JSON.stringify(buildBackground(osm, net.meta.origin, box)).replaceAll('{"kind"', '\n{"kind"')}\n`);
+    await save(v.background, `${JSON.stringify(buildBackground(osm, net.meta.origin, box, { rails: !!net.rails })).replaceAll('{"kind"', '\n{"kind"')}\n`);
   }
   const est = (k) => net.edges.filter((e) => e.estimated.includes(k)).length;
   console.log(`${net.meta.name}: ${net.nodes.length} Knoten, ${net.edges.length} Kanten, ${net.connections.length} Verbindungen, ${net.nodes.filter((n) => n.control === 'signal').length} Ampelanlagen`);

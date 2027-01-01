@@ -3,6 +3,7 @@ import { projector, lineLength, dist, endHeading } from './geo.js';
 import { RANK, isDrivable, directionAttributes } from './tags.js';
 import { regionFilter } from './region.js';
 import { connectNode } from './connections.js';
+import { buildRails } from './rail.js';
 
 export const FORMAT = 'easytrafficsim-network';
 export const VERSION = 1;
@@ -274,6 +275,7 @@ export function buildNetwork(osm, options = {}) {
         name: tags.name ?? tags.ref ?? '', highway: tags.highway, rank: RANK[tags.highway],
         lanes: a.lanes, laneAccess: a.laneAccess, laneTurns: a.turns,
         speedKmh: a.speedKmh, ...(a.speedConditional ? { speedConditional: a.speedConditional } : {}),
+        ...(levelOf(tags) ? { level: levelOf(tags) } : {}),
         length: round(lineLength(pts)), geometry: pts.map((p) => p.map(round)),
         approach: 'none', reverse: null,
         osmWays: [...new Set(segs.map((s) => s.way.id))], estimated,
@@ -317,6 +319,7 @@ export function buildNetwork(osm, options = {}) {
   if (!nodes.some((n) => n.boundary || n.kind === 'end')) warn('no_boundary', 'Das Netz hat keine offenen Enden');
 
   for (const e of edges) { delete e.raw; delete e.partner; }
+  const rails = buildRails(osm, { proj, inside });
   const byKey = (p, q) => (p.id < q.id ? -1 : p.id > q.id ? 1 : 0);
   return {
     format: FORMAT, version: VERSION,
@@ -330,7 +333,7 @@ export function buildNetwork(osm, options = {}) {
       },
       importOptions: { mergeDistance: opt.mergeDistance, signalDistance: opt.signalDistance, maxJunctionSize: opt.maxJunctionSize, includeService: opt.includeService },
     },
-    nodes: nodes.sort(byKey), edges: edges.sort(byKey), connections: connections.sort(byKey), signals: signals.sort(byKey), warnings,
+    nodes: nodes.sort(byKey), edges: edges.sort(byKey), connections: connections.sort(byKey), signals: signals.sort(byKey), ...(rails.length ? { rails } : {}), warnings,
   };
 }
 
@@ -339,6 +342,8 @@ function newestEdit(osm) {
   return (osm.elements ?? []).reduce((max, e) => (e.timestamp > (max ?? '') ? e.timestamp : max), null);
 }
 
+/** Tunnel -1, Brücke 1, sonst 0. */
+const levelOf = (t) => (t.tunnel && !['no', 'building_passage'].includes(t.tunnel) ? -1 : t.bridge && t.bridge !== 'no' ? 1 : 0);
 const round = (v) => Math.round(v * 100) / 100 + 0;
 
 function regionCenter(region, ways, osmNodes) {

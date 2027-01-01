@@ -15,12 +15,14 @@ export function parseBbox(text) {
 export function overpassQuery(region) {
   // Knoten brauchen ihre Tags (Ampeln, Schilder), daher "out body" auch für sie.
   const finish = '(.r;>;);\nout body qt;\nrel(bw.r)["type"="restriction"];\nout body qt;\n';
+  // Stadtbahngleise im Umkreis mit ihren Linien
+  const tram = (where) => `way(${where})["railway"~"^(light_rail|tram)$"]->.t;\n(.t;>;);\nout body qt;\nrel(bw.t)["route"~"^(light_rail|tram)$"];\nout body qt;\n`;
   if (region.type === 'bbox') {
     const b = [region.south, region.west, region.north, region.east].join(',');
-    return `[out:json][timeout:90];\nway(${b})${HIGHWAYS}->.r;\n${finish}`;
+    return `[out:json][timeout:90];\nway(${b})${HIGHWAYS}->.r;\n${finish}${tram(b)}`;
   }
   const lookup = `area["name"="${q(region.area)}"]["boundary"="administrative"]->.a;\nway(area.a)["highway"]["name"="${q(region.street)}"]->.s;\n`;
-  return `[out:json][timeout:90];\n${lookup}way(around.s:${Number(region.radius)})${HIGHWAYS}->.r;\n${finish}`;
+  return `[out:json][timeout:90];\n${lookup}way(around.s:${Number(region.radius)})${HIGHWAYS}->.r;\n${finish}${tram(`around.s:${Number(region.radius)}`)}`;
 }
 
 /** Liefert eine Prüffunktion: liegt der Punkt (lokale Koordinaten) im Ausschnitt? */

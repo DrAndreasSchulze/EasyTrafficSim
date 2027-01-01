@@ -12,7 +12,9 @@ npm run serve
 
 Danach <http://localhost:8080/> öffnen. Kreuzung oder Straße anklicken und Spuren, Abbiegen, Vorfahrt oder Ampelphasen ändern. „1 Stunde messen“ rechnet Durchfluss, Wartezeit und Rückstau je Zufahrt aus und vergleicht mit dem vorigen Lauf. Ohne Oberfläche geht es mit `npm run simulate -- [netz.json] [szenario.json] [--csv|--json]`.
 
-Verkehrsmengen und Ampelzeiten im Beispiel sind geschätzt. Modell, Messwerte und Grenzen stehen in [docs/simulation.md](docs/simulation.md).
+Der erste Ausschnitt zeigt den Schillerplatz in Stuttgart-Vaihingen, wo die Stadtbahn die Möhringer Landstraße kreuzt. Dort lassen sich Gleise und Straßen neu verlegen, in den Tunnel legen oder abreißen und als Varianten vergleichen.
+
+Verkehrsmengen, Ampelzeiten und Bahnbetrieb im Beispiel sind geschätzt. Modell, Messwerte und Grenzen stehen in [docs/simulation.md](docs/simulation.md).
 
 ## Straßennetz ansehen
 

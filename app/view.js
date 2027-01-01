@@ -1,6 +1,7 @@
 // Karte: zeichnet Netz, Ampeln und Fahrzeuge und findet angeklickte Elemente.
-import { pointAt } from '../src/sim/geometry.js';
+import { pointAt, project } from '../src/sim/geometry.js';
 import { LANE_WIDTH } from '../src/sim/network.js';
+import { TRAIN_WIDTH, heightAt, levelOf } from '../src/sim/rail.js';
 
 const SIGNAL = { green: '#2fbf71', yellow: '#f2b400', redyellow: '#f28a00', red: '#e0342b' };
 const ARROW = { through: [[0, 1]], left: [[-1, 0.35]], right: [[1, 0.35]], uturn: [[-0.8, -0.4]] };
@@ -10,16 +11,18 @@ export class View {
   constructor(canvas, onPick, onHandle) {
     this.shape = null; // { line, handles } beim Bearbeiten des Verlaufs
     this.background = null; this.mode = 'map';
+    this.tool = null; // Bauwerkzeug: { move(Punkt), click(Punkt), preview() }
     let drag = null;
     this.canvas = canvas; this.g = canvas.getContext('2d'); this.onPick = onPick;
     this.scale = 1; this.cx = 0; this.cy = 0;
     const ptrs = new Map();
     let moved = 0;
     const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pos(e)); if (ptrs.size === 1) { moved = 0; drag = this.handleAt(...pos(e)); } else drag = this.drag = null; });
+    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pos(e)); if (ptrs.size === 1) { moved = 0; drag = this.tool ? null : this.handleAt(...pos(e)); } else drag = this.drag = null; });
     canvas.addEventListener('pointermove', (e) => {
-      const old = ptrs.get(e.pointerId); if (!old) return;
       const p = pos(e);
+      this.tool?.move(this.world(...p));
+      const old = ptrs.get(e.pointerId); if (!old) return;
       if (drag) { if (moved > 4) this.drag = { ...drag, at: this.world(...p) }; } else if (ptrs.size === 1) this.pan(p[0] - old[0], p[1] - old[1]);
       else {
         const o = [...ptrs].find(([id]) => id !== e.pointerId)[1];
@@ -35,7 +38,7 @@ export class View {
         if (e.type === 'pointerup') onHandle(h, at);
         return;
       }
-      if (ptrs.delete(e.pointerId) && e.type === 'pointerup' && moved < 6) this.onPick(this.pick(...pos(e)));
+      if (ptrs.delete(e.pointerId) && e.type === 'pointerup' && moved < 6) { if (this.tool) this.tool.click(this.world(...pos(e))); else this.onPick(this.pick(...pos(e))); }
     };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-e.deltaY * 0.0015), ...pos(e)); }, { passive: false });
@@ -71,15 +74,22 @@ export class View {
     }
     return best;
   }
-  pick(px, py) {
-    const [x, y] = this.world(px, py), tol = 12 / this.scale;
+  pick(px, py) { return this.find(this.world(px, py)); }
+  /** Element an einem Kartenpunkt. nodes: false überspringt Kreuzungen. */
+  find([x, y], { nodes = true } = {}) {
+    const tol = 12 / this.scale;
     let best = null, bd = Infinity;
-    for (const n of this.rt.nodes.values()) {
+    const track = () => {
+      for (const t of this.rt.tracks.values()) { const d = project([x, y], t.pts).d; if (d < Math.max(tol, 2) && d < bd) { best = { type: 'track', id: t.id }; bd = d; } }
+      return bd < 2.5;
+    };
+    if (nodes) for (const n of this.rt.nodes.values()) {
       if (n.joint || n.boundary) continue;
       const d = Math.hypot(n.x - x, n.y - y);
       if (d < Math.max(tol, 9) && d < bd) { best = { type: 'node', id: n.id }; bd = d; }
     }
-    if (best) return best;
+    if (best) { const node = best, near = bd; bd = Infinity; return track() && bd < near ? best : node; }
+    if (track()) return best;
     for (const e of this.rt.edges.values()) for (const l of e.lanes) for (let s = 0; s <= l.len; s += 3) {
       const p = pointAt(l.pts, l.cum, s), d = Math.hypot(p.x - x, p.y - y);
       if (d < Math.max(tol, 2.5) && d < bd) { best = { type: 'edge', id: e.id }; bd = d; }
@@ -100,7 +110,8 @@ export class View {
     };
     g.lineJoin = 'round'; g.lineCap = 'round';
     if (this.background && this.mode !== 'off') this.map(line);
-    const all = [...sim.paths()];
+    const everything = [...sim.paths()], all = everything.filter((p) => levelOf(p) >= 0), below = everything.filter((p) => levelOf(p) < 0);
+    for (const p of below) line(p.pts, LANE_WIDTH + 0.3, '#4c525766', [5, 3]);
     const faint = this.shape || this.mode === 'overlay';
     if (faint) g.globalAlpha = this.shape ? 0.35 : 0.45;
     if (faint) { // in einem Zug, damit sich Überlappungen nicht aufaddieren
@@ -114,6 +125,7 @@ export class View {
     g.lineCap = 'butt';
     if (sel?.type === 'edge') for (const l of rt.edges.get(sel.id)?.lanes ?? []) line(l.pts, LANE_WIDTH - 0.3, '#14508f');
     for (const e of rt.edges.values()) {
+      if (e.level < 0) continue;
       const n = e.lanes.length;
       const shift = (l, d) => l.pts.map((p, i) => { const q = pointAt(l.pts, l.cum, l.cum[i]); return [p[0] + Math.cos(q.angle + Math.PI / 2) * d, p[1] + Math.sin(q.angle + Math.PI / 2) * d]; });
       for (let i = 0; i < n - 1; i++) line(shift(e.lanes[i], LANE_WIDTH / 2), 0.15, '#fff', [3, 3]);
@@ -132,9 +144,60 @@ export class View {
     if (sel?.type === 'node' && !this.shape) for (const c of rt.nodes.get(sel.id)?.conns ?? []) line(c.pts, Math.max(0.35, 1.5 / k), c.free ? '#f2b400' : c.node.signal ? SIGNAL[sim.signal(c)] : ['yield', 'stop'].includes(c.fromEdge.approach) ? '#f2b400' : '#fff');
     if (sel?.type === 'edge' && !this.shape) for (const l of rt.edges.get(sel.id)?.lanes ?? []) for (const c of l.conns) line(c.pts, Math.max(0.35, 1.5 / k), '#7fc0ff');
     g.globalAlpha = this.shape ? 0.4 : 1;
-    for (const v of sim.vehicles) this.vehicle(v);
+    for (const t of rt.tracks.values()) this.track(t, line, sel?.type === 'track' && (sel.id === t.id || sel.id === t.partner));
+    for (const z of rt.sites.flatMap((s) => s.zones)) if (!(z.path.kind === 'conn' && z.path.node.signal && !z.path.free)) this.gate(z);
+    for (const v of sim.vehicles) { if (!this.shape) g.globalAlpha = levelOf(v.path) < 0 ? 0.35 : 1; this.vehicle(v); }
+    for (const t of sim.rail.trains) this.train(t, sim.scenario.rail.trainLength, line);
     g.globalAlpha = 1;
+    if (sel?.type === 'track' && !this.shape) for (const s of rt.sites) if (s.zones.some((z) => z.track.id === sel.id || z.track.partner === sel.id)) { g.beginPath(); g.arc(s.x, s.y, Math.max(9, 14 / k), 0, 7); g.lineWidth = Math.max(0.6, 2.5 / k); g.strokeStyle = '#d9480f'; g.stroke(); }
+    if (this.tool) this.sketch(this.tool.preview(), line);
     if (this.shape) this.handles(line); else this.labels(rt, sel);
+  }
+
+  /** Gleis: ebenerdig und Brücke durchgezogen, Tunnel gestrichelt. Abschnitte werden je Höhe einmal gebildet. */
+  track(t, line, on) {
+    if (!t.parts) {
+      t.parts = [];
+      t.pts.forEach((p, i) => { const l = p[2] < -0.5 ? -1 : p[2] > 0.5 ? 1 : 0, last = t.parts.at(-1); if (last?.level === l) last.pts.push(p); else t.parts.push({ level: l, pts: [...(i ? [t.pts[i - 1]] : []), p] }); });
+    }
+    const k = this.scale, color = on ? '#14508f' : '#8a5a00';
+    for (const { level, pts } of t.parts) {
+      if (level < 0) { line(pts, Math.max(1.2, 2 / k), `${color}99`, [4, 3]); continue; }
+      if (level > 0) line(pts, 4.2, '#fff');
+      line(pts, Math.max(level > 0 ? 3.4 : 2.6, 2.5 / k), on ? '#7fb2e8' : '#d9c9a3');
+      if (k > 1.5) for (const d of [-0.72, 0.72]) line(pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - ((b[1] - a[1]) / l) * d, p[1] + ((b[0] - a[0]) / l) * d]; }), 0.22, color);
+      else line(pts, 1 / k, color);
+    }
+    const { g } = this;
+    for (const s of t.stops) {
+      const p = pointAt(t.pts, t.cum, s.s), r = Math.max(2, 7 / k);
+      g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fillStyle = '#f5c400'; g.fill(); g.lineWidth = r * 0.25; g.strokeStyle = '#1b6b2f'; g.stroke();
+      if (k > 0.7) { g.save(); g.translate(p.x, p.y); g.scale(1, -1); g.font = `700 ${r * 1.3}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1b6b2f'; g.fillText('H', 0, r * 0.08); g.restore(); }
+    }
+  }
+
+  /** Bahnsignal für Autos an einer Querung ohne Ampel. */
+  gate(z) {
+    const { g, scale: k } = this, p = pointAt(z.path.pts, z.path.cum, Math.max(0, z.in - 1.2)), r = Math.max(0.6, 2.6 / k);
+    g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fillStyle = z.closed ? SIGNAL.red : SIGNAL.green; g.fill(); g.lineWidth = r * 0.25; g.strokeStyle = '#16191c'; g.stroke();
+  }
+
+  train(tr, length, line) {
+    const { track: t } = tr, { g } = this, a = Math.max(0, tr.s - length), b = Math.min(t.len, tr.s), pts = [];
+    if (b - a < 1) return;
+    for (let s = a; s < b; s += 2) pts.push(s);
+    pts.push(b);
+    const way = pts.map((s) => { const p = pointAt(t.pts, t.cum, s); return [p.x, p.y]; });
+    g.globalAlpha = heightAt(t, (a + b) / 2) < -0.5 ? 0.4 : this.shape ? 0.5 : 1;
+    line(way, TRAIN_WIDTH + 0.5, '#16191c'); line(way, TRAIN_WIDTH, '#ffc800'); line(way, 0.9, '#3b3f42');
+    g.globalAlpha = 1;
+  }
+
+  /** Vorschau des Bauwerkzeugs. */
+  sketch(p, line) {
+    const { g, scale: k } = this;
+    for (const l of p.lines) line(l.pts, l.width ?? Math.max(1, 3 / k), l.color, l.level < 0 ? [4, 3] : []);
+    for (const q of p.points) { g.beginPath(); g.arc(q.at[0], q.at[1], (q.snap ? 9 : 6) / k, 0, 7); g.fillStyle = q.level < 0 ? '#9db7d3' : q.level > 0 ? '#ffe08a' : '#fff'; g.fill(); g.lineWidth = 2.5 / k; g.strokeStyle = q.snap ? '#1b7f3b' : '#14508f'; g.stroke(); }
   }
 
   /** Haltelinien und Ampeln einer Spur, jede dort, wo die Fahrbeziehung wirklich hält. */
@@ -185,14 +248,16 @@ export class View {
       for (const pts of s.lines) line(pts, Math.max(0.3, 1.5 / k), '#14508f');
       if (drag) line([s.points[drag.index], drag.at], Math.max(0.3, 2 / k), '#d9480f', [6 / k, 4 / k]);
     } else line(s.line, Math.max(0.5, 3 / k), '#14508f');
-    if (drag && !s.stops) {
+    if (drag && s.rail) line([drag.p, drag.at], Math.max(0.4, 2 / k), '#d9480f', [6 / k, 4 / k]);
+    else if (drag && !s.stops) {
       const pts = s.points.slice();
       pts.splice(drag.index, drag.add ? 0 : 1, drag.at);
       line(pts, Math.max(0.4, 2 / k), '#d9480f', [6 / k, 4 / k]);
     }
     for (const h of s.handles) {
-      const on = drag && drag.index === h.index && !!drag.add === !!h.add, p = on ? drag.at : h.p;
+      const on = drag && drag.index === h.index && !!drag.add === !!h.add && drag.stop === h.stop, p = on ? drag.at : h.p;
       g.beginPath(); g.arc(p[0], p[1], (h.add && !on ? 5 : 8) / k, 0, 7);
+      if (h.stop && !on) { g.fillStyle = '#f5c400'; g.fill(); g.lineWidth = 2.5 / k; g.strokeStyle = '#1b6b2f'; g.stroke(); continue; }
       g.fillStyle = on || s.selected === h.index && !h.add ? '#d9480f' : h.add ? '#ffffffd0' : '#fff'; g.fill();
       g.lineWidth = 2.5 / k; g.strokeStyle = '#14508f'; g.stroke();
     }

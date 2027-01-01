@@ -5,13 +5,15 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EasyTrafficSim</title>
-<meta name="claude:search" content="Interaktive Verkehrssimulation der Möhringer Landstraße in Stuttgart, gezeigt als Draufsicht mit einzeln fahrenden Autos. Fahrspuren, Abbiegebeziehungen, Vorfahrt, Ampelphasen und Verkehrsmengen lassen sich ändern, Durchfluss, Wartezeit und Rückstau werden gemessen. Ähnlich wie Cities Skylines mit Traffic Manager.">
+  <meta name="claude:search" content="Verkehrssimulation im Browser, ähnlich wie Cities Skylines: Straßen und Stadtbahngleise auf der Karte verlegen, in den Tunnel legen oder abreißen, Spuren und Ampeln ändern und Varianten nach Wartezeit vergleichen. Beispiele: Schillerplatz und Möhringer Landstraße in Stuttgart.">
+<meta name="claude:search" content="Interaktive Verkehrssimulation für Schillerplatz und Möhringer Landstraße in Stuttgart-Vaihingen, gezeigt als Draufsicht mit einzeln fahrenden Autos und der Stadtbahn. Gleise lassen sich neu verlegen oder in den Tunnel legen, Straßen bauen und abreißen, Varianten vergleichen. Fahrspuren, Abbiegebeziehungen, Vorfahrt, Ampelphasen und Verkehrsmengen lassen sich ändern, Durchfluss, Wartezeit und Rückstau werden gemessen. Ähnlich wie Cities Skylines mit Traffic Manager.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
 <link rel="stylesheet" href="./app/style.css">
 </head>
 <body>
 <header>
   <h1>EasyTrafficSim</h1>
+  <label class="field">Ausschnitt <select id="section"></select></label>
   <div class="group">
     <button id="play" class="main" aria-pressed="true">Pause</button>
     <label class="field">Tempo <select id="speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option><option value="30">30×</option></select></label>
@@ -26,27 +28,34 @@
   <section id="map">
     <canvas id="canvas" aria-label="Karte des Straßennetzes. Elemente lassen sich auch über die Auswahlliste daneben wählen."></canvas>
     <label id="mapbox" hidden>Karte <select id="mapmode"><option value="map">im Hintergrund</option><option value="overlay">durchscheinend</option><option value="off">aus</option></select></label>
+    <div id="toolbox">
+      <div id="tools" role="toolbar" aria-label="Werkzeuge">
+        <button data-tool="" aria-pressed="true">Auswählen</button><button data-tool="rail" aria-pressed="false">Gleis verlegen</button><button data-tool="level" aria-pressed="false">Gleis in Tunnel</button><button data-tool="road" aria-pressed="false">Straße bauen</button><button data-tool="bulldoze" aria-pressed="false">Abreißen</button>
+      </div>
+    </div>
+    <p id="toast" role="status" hidden></p>
     <p id="note"></p>
     <div id="zoom"><button id="zin" aria-label="Vergrößern">+</button><button id="zout" aria-label="Verkleinern">−</button><button id="fit">Alles</button></div>
   </section>
   <aside>
     <nav role="tablist">
-      <button role="tab" id="tab-edit" data-tab="edit">Straße</button>
+      <button role="tab" id="tab-edit" data-tab="edit">Bearbeiten</button>
       <button role="tab" id="tab-demand" data-tab="demand">Verkehr</button>
       <button role="tab" id="tab-measure" data-tab="measure">Messung</button>
     </nav>
+    <div id="toolopts" hidden></div>
     <div id="panel" role="tabpanel"></div>
   </aside>
 </main>
 <dialog id="dialog">
   <h2>Laden und Speichern</h2>
-  <p>Eine Datei enthält das Netz und das Szenario. Reine Netzdateien aus dem Kartenimport gehen auch.</p>
+  <p>Eine Datei enthält Netz, Szenario und Varianten. Reine Netzdateien aus dem Kartenimport gehen auch.</p>
   <label class="field">Datei öffnen <input type="file" id="open" accept=".json,application/json"></label>
   <p id="fileError" class="warn" hidden></p>
   <textarea id="json" readonly rows="8" aria-label="Aktueller Stand als JSON"></textarea>
   <div class="group">
     <button id="copy">Kopieren</button><button id="download">Herunterladen</button>
-    <button data-example="moehringer-landstrasse.json">Möhringer Landstraße neu laden</button><button data-example="moehringer-landstrasse-schematisch.json">Kleines Beispiel laden</button><button id="close" class="main">Schließen</button>
+    <button id="reset">Ausschnitt auf Anfang zurücksetzen</button><button id="close" class="main">Schließen</button>
   </div>
 </dialog>
 <script type="module" src="./app/main.js"></script>

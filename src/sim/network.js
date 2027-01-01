@@ -1,6 +1,7 @@
 // Übersetzt eine Netzdatei (Format "easytrafficsim-network" v1) in das Laufzeitmodell der Simulation.
 // Das ist die einzige Stelle, die das Dateiformat kennt.
 import { clean, cumulative, curve, dist, distToLine, minRadius, offsetRight, pointAt, project, slice, smooth, turnAngle } from './geometry.js';
+import { compileRails } from './rail.js';
 
 export const LANE_WIDTH = 3.25;
 const CONFLICT_DISTANCE = 2.1;
@@ -80,6 +81,16 @@ export function validate(net) {
     else if (c.path && !(Array.isArray(c.path) && c.path.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) errors.push(`Verbindung ${c.id}: Verlauf ungültig.`);
     else if (c.stop && !(c.stop.length === 2 && c.stop.every(Number.isFinite))) errors.push(`Verbindung ${c.id}: Haltelinie ungültig.`);
     else if (!(c.fromLane >= 0 && c.fromLane < f.lanes && c.toLane >= 0 && c.toLane < t.lanes)) errors.push(`Verbindung ${c.id}: Spur existiert nicht.`);
+  }
+  const rails = new Set();
+  for (const r of net.rails ?? []) {
+    if (!r?.id || rails.has(r.id)) errors.push('Gleis ohne eindeutige ID.');
+    rails.add(r?.id);
+    const num = (a) => Array.isArray(a) && a.every(Number.isFinite);
+    if (!(r?.geometry?.length >= 2 && r.geometry.every((p) => num(p) && p.length === 2))) errors.push(`Gleis ${r?.id}: Geometrie ungültig.`);
+    else if (r.z && !(num(r.z) && r.z.length === r.geometry.length)) errors.push(`Gleis ${r.id}: Höhen passen nicht zur Geometrie.`);
+    if (!(r?.speedKmh > 0)) errors.push(`Gleis ${r?.id}: ungültiges Tempo.`);
+    if ((r?.stops ?? []).some((s) => !num([s.x, s.y]))) errors.push(`Gleis ${r.id}: Haltestelle ungültig.`);
   }
   return errors;
 }
@@ -338,7 +349,7 @@ export function compile(net) {
     }
     e.origin = e.chain.at(-1).edge.fromNode.boundary ? e.chain.at(-1).edge : null;
   }
-  return { nodes, edges, conns, source: net };
+  return { nodes, edges, conns, source: net, ...compileRails(net, edges, conns) };
 }
 
 /** Schnellster Weg (freie Fahrt) von einer Kante zu einem Randknoten, als Liste von Kanten. */

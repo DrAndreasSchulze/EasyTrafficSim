@@ -24,6 +24,19 @@ export class Metrics {
     this.trips = [];
     this.spawned = 0;
     this.rerouted = 0;
+    this.trains = [];
+    this.sites = new Map(rt.sites.map((x) => [x.id, { name: x.name, closed: 0, closures: 0, on: null }]));
+  }
+
+  /** Zug hat den Ausschnitt verlassen. */
+  train(track, time, delay) { this.trains.push({ track, time, delay }); }
+
+  /** Querung in diesem Zeitschritt offen oder gesperrt. */
+  site(site, closed, dt) {
+    const s = this.sites.get(site.id);
+    if (!s) return;
+    if (closed) { s.closed += dt; if (s.on === false) s.closures++; }
+    s.on = closed;
   }
 
   /** Fahrzeug erreicht den Anfang einer Zufahrt (oder will dort einfahren). */
@@ -93,6 +106,10 @@ export class Metrics {
         demand: this.spawned * perHour, completed: this.trips.length, flow: this.trips.length * perHour,
         travelTime: mean(this.trips.map((t) => t.time)), wait: mean(this.trips.map((t) => t.wait)),
         standing: mean(this.trips.map((t) => t.standing)), rerouted: this.rerouted,
+      },
+      rail: {
+        crossings: [...this.sites.values()].map((s) => ({ name: s.name, closures: s.closures * perHour, closedMinutes: (s.closed / 60) * perHour })),
+        trains: this.trains.length * perHour, time: mean(this.trains.map((t) => t.time)), delay: mean(this.trains.map((t) => t.delay)),
       },
     };
   }

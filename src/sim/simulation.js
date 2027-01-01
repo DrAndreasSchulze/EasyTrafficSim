@@ -4,6 +4,7 @@ import { compile, findRoute } from './network.js';
 import { completeScenario } from './scenario.js';
 import { signalState } from './signals.js';
 import { Metrics, QUEUE_SPEED } from './metrics.js';
+import { RailTraffic } from './rail.js';
 
 export const DT = 0.2;
 const LOOKAHEAD = 90;
@@ -34,6 +35,7 @@ export class Simulation {
     this.vehicles = [];
     this.nextId = 1;
     this.sources = new Map();
+    this.rail = new RailTraffic();
     this.load(network, scenario);
   }
 
@@ -72,6 +74,7 @@ export class Simulation {
     for (const id of [...this.sources.keys()]) if (!(id in this.scenario.demand.origins)) this.sources.delete(id);
     for (const id of Object.keys(this.scenario.demand.origins)) this.source(id);
     for (const s of this.sources.values()) for (const v of s.queue) v.route = null;
+    if (this.rt.tracks.size) this.rail.load(this.rt, this.scenario.rail, this.time); else this.rail = new RailTraffic();
     this.resetMetrics();
     return removed + drop.size;
   }
@@ -80,6 +83,7 @@ export class Simulation {
   setScenario(scenario) {
     this.scenario = completeScenario(this.rt, scenario);
     for (const id of [...this.sources.keys()]) if (!(id in this.scenario.demand.origins)) this.sources.delete(id);
+    if (this.rt.tracks.size) this.rail.load(this.rt, this.scenario.rail, this.time);
     this.resetMetrics();
   }
 
@@ -103,9 +107,46 @@ export class Simulation {
     return this.routes.get(key);
   }
 
-  signal(conn) {
+  /** Signalbild. Kommt eine Bahn, haben alle Ströme Rot, die ihr Gleis kreuzen. */
+  signal(conn, v = null) {
     const p = conn.node.signal && this.scenario.signals[conn.node.id];
-    return p && !conn.free ? signalState(p, conn.lead, this.time) : 'green';
+    if (!p || conn.free) return 'green';
+    const s = signalState(p, conn.lead, this.time);
+    if (!conn.rails.length || s === 'red') return s;
+    let since = -Infinity;
+    for (const z of conn.rails) if (z.in >= conn.stopAt - 1 && this.shut(z, v)) since = Math.max(since, this.time - z.since);
+    return since === -Infinity ? s : since < 3 && s !== 'redyellow' ? 'yellow' : 'red';
+  }
+
+  /** Ist die Querung z für v gesperrt? Wer schon auf diesem Gleis vor der Bahn fährt, darf weiter und räumt. */
+  shut(z, v) { return z.closed && !v?.onTrack?.includes(z.track); }
+
+  /** Abstand, in dem v vor einem Gleis halten muss. Gehalten wird bei Bahn und wenn hinter dem Gleis kein Platz ist. */
+  railStop(v, ahead, lead) {
+    const groups = [];
+    for (const { path, off } of v.chain) for (const z of path.rails) {
+      const a = off + z.in, b = off + z.out, g = groups.at(-1);
+      if (b + v.length < 0) continue;
+      if (g && a - g.b < 12) { g.b = Math.max(g.b, b); g.zones.push(z); } else groups.push({ a, b, zones: [z], path, off });
+    }
+    for (const g of groups) {
+      if (g.a <= 0.5) continue; // steht schon auf dem Gleis: räumen
+      const c = g.path, at = g.a - 1.2, line = c.kind === 'conn' ? g.off + Math.max(0, c.stopAt) : -1;
+      const inJunction = v.path.kind === 'conn' && line <= 0;
+      // Steht die Bahn selbst, weil jemand das Gleis blockiert, dürfen Autos in der Kreuzung weiter und den Knoten lösen.
+      let hold = g.zones.some((z) => this.shut(z, v) && !(inJunction && z.train.held > 4));
+      if (!hold && g.b - g.a < 30) {
+        const room = g.b + v.length + 1;
+        // Wo steht das Heck des Vordermanns, wenn er gleich halten muss? Fährt er frei, zählt nur, ob er schon langsam ist.
+        const halts = lead && (lead.speed < 2 || lead.acc < -0.3 || lead.lineDist < room) && ahead + Math.min(lead.lineDist ?? 0, (lead.speed * lead.speed) / (2 * P.brake)) < room + P.gap;
+        hold = (halts && ahead > g.a - 1) || (v.end && v.end.dist > g.a && v.end.dist < room);
+      }
+      if (!hold) continue;
+      const can = (d) => (v.speed * v.speed) / (2 * Math.max(d - 0.3, 0.05)) <= P.hardBrake;
+      if (line > 0 && line < at && can(line)) return line;
+      if (at > 0 ? can(at) : v.speed < 1) return Math.max(0.1, at);
+    }
+    return Infinity;
   }
 
   // ---- Nachfrage ----
@@ -223,13 +264,14 @@ export class Simulation {
     const chain = [{ path: v.path, off: -v.s }];
     let ri = v.ri, p = v.path, off = -v.s;
     v.end = null;
+    v.onTrack = v.path.rails.filter((z) => v.s > z.in && v.s - v.length < z.out).map((z) => z.track);
     /** Hält die Ampel von c das Fahrzeug an ihrer Haltelinie auf? */
     const red = (c, at) => {
       let d = at + c.stopAt;
       // Wer die Linie überfahren hat, aber noch vor der Kreuzung steht, fährt bei Rot nicht mehr hinein.
       if (d <= 0 && at > 0 && v.speed < 3) d = at;
       if (d <= 0) return false;
-      const sig = this.signal(c), need = (v.speed * v.speed) / (2 * Math.max(d - 0.5, 0.1));
+      const sig = this.signal(c, v), need = (v.speed * v.speed) / (2 * Math.max(d - 0.5, 0.1));
       if (!(sig === 'red' || sig === 'redyellow' ? need < 8 : sig === 'yellow' && need < 3)) return false;
       v.end = { dist: d, signal: true };
       return true;
@@ -341,6 +383,7 @@ export class Simulation {
     }
     let pos = 0;
     for (const lane of c.storage) {
+      for (const z of lane.rails) if (z.closed && pos + z.in < need) return true; // vor dem gesperrten Gleis ist kein Platz
       for (const o of lane.occ) {
         if (o.v === v || o.v.path !== lane) continue;
         if (o.v.speed < 3) return pos + o.s - o.v.length < need;
@@ -370,7 +413,7 @@ export class Simulation {
       }
     }
     // Vordermann
-    let ahead = Infinity;
+    let ahead = Infinity, leader = null;
     for (const { path, off } of v.chain) {
       let lead = null;
       for (const o of path.occ) if (o.v !== v && (path !== v.path || o.s > v.s || (o.s === v.s && o.v.id < v.id))) { lead = o; break; }
@@ -385,7 +428,7 @@ export class Simulation {
         if (!lead || s - o.v.length < lead.s - lead.v.length) lead = { v: o.v, s };
       }
       if (lead) {
-        ahead = off + lead.s - lead.v.length;
+        ahead = off + lead.s - lead.v.length; leader = lead.v;
         acc = Math.min(acc, follow(ahead, v.speed - lead.v.speed, limit));
         break;
       }
@@ -398,6 +441,12 @@ export class Simulation {
     // Haltepunkte: Signal, falsche Spur, Vorrang, Stoppschild, Rückstau hinter der Kreuzung
     let stop = v.end ? v.end.dist : Infinity;
     v.blocked = null;
+    const rail = this.railed ? this.railStop(v, ahead, leader) : Infinity;
+    if (rail < stop) {
+      stop = rail;
+      const next = v.chain.find((x) => x.path.kind === 'conn' && x.off + x.path.len > rail && (x.off > 0 || x.path === v.path));
+      if (next) { v.blocked = next.path; if (next.off >= rail - 0.01) { if (v.granted === next.path) v.granted = null; if (v.cleared === next.path) v.cleared = null; } }
+    }
     for (const { path: c, off } of v.chain) {
       if (off > ahead || off > stop) break;
       if (c.kind !== 'conn') continue;
@@ -474,6 +523,8 @@ export class Simulation {
   step() {
     this.time += DT;
     this.index();
+    this.railed = this.rt.tracks.size > 0;
+    if (this.railed) this.rail.step(DT, this.time, this.metrics);
     this.arrivals();
     for (const v of this.vehicles) v.letIn = null;
     for (const v of this.vehicles) { v.cool -= DT; this.changeLane(v); }
@@ -493,7 +544,7 @@ export class Simulation {
       const c0 = v.path;
       if (c0.kind === 'conn' && c0.stopAt > 0 && from < c0.stopAt && v.s >= c0.stopAt) this.crossLine(v, c0);
       while (v.s >= v.path.len) if (!this.advance(v)) { gone.add(v); break; }
-      if (v.end?.wrongLane && v.end.dist < 6 && v.stuck > 15) this.reroute(v);
+      if (v.end?.wrongLane && v.end.dist < 6 && v.stuck > 15 && !this.reroute(v)) { gone.add(v); this.metrics.rerouted++; }
     }
     if (gone.size) this.vehicles = this.vehicles.filter((v) => !gone.has(v));
     this.metrics.time = this.time;
@@ -530,10 +581,13 @@ export class Simulation {
     v.segT0 = this.time; v.segFree = rest; v.segWait = 0;
   }
 
-  /** Wer dauerhaft auf der falschen Spur steht, fährt dorthin weiter, wohin die Spur führt. */
+  /**
+   * Wer dauerhaft auf der falschen Spur steht, fährt dorthin weiter, wohin die Spur führt.
+   * false: Von dort ist kein Ziel erreichbar. Dann verlässt das Fahrzeug das Netz, sonst stünde es für immer im Weg.
+   */
   reroute(v) {
     const lane = v.path;
-    if (lane.kind !== 'lane') return;
+    if (lane.kind !== 'lane') return true;
     for (const c of lane.conns) {
       const keep = this.route(c.toEdge, v.dest);
       const dest = keep ? v.dest : Object.keys(this.scenario.demand.destinations).find((d) => this.route(c.toEdge, d));
@@ -542,8 +596,9 @@ export class Simulation {
       v.route = [lane.edge, ...this.route(c.toEdge, dest)];
       v.ri = 0; v.plan = new Map(); v.stuck = 0;
       this.metrics.rerouted++;
-      return;
+      return true;
     }
+    return false;
   }
 
   run(seconds) { for (let i = Math.round(seconds / DT); i > 0; i--) this.step(); return this; }
